@@ -65,7 +65,11 @@ export default async function PaginaDeCaptura({
             </p>
           </div>
 
-          <BotonEnlace href={`/casos/${caso.id}/archivos`} tono="principal">
+          <BotonEnlace
+            href={`/casos/${caso.id}/archivos`}
+            tono="principal"
+            data-tour-captura="continuar-archivos"
+          >
             Continuar a los archivos
             <ArrowRight aria-hidden="true" size={16} />
           </BotonEnlace>
@@ -78,6 +82,7 @@ export default async function PaginaDeCaptura({
         unidadesIniciales={caso.unidades.map(desdeLaBase)}
         catalogoDeCotizacion={catalogoDeCotizacion}
         entregaRapidaInicial={caso.entregaRapida}
+        tutorialVisto={usuario.tutorialVisto}
       />
     </div>
   );

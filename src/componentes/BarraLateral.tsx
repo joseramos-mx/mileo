@@ -167,6 +167,11 @@ export function BarraLateral({
   );
 }
 
+function claveTourDeRuta(href: string) {
+  if (href === "/") return "nav-inicio";
+  return `nav-${href.replace(/^\//, "").replace(/\//g, "-")}`;
+}
+
 function Enlace({
   destino: { href, nombre, icono: Icono },
   plegada,
@@ -182,6 +187,7 @@ function Enlace({
   return (
     <Link
       href={href}
+      data-tour={principal ? claveTourDeRuta(href) : undefined}
       aria-current={activo ? "page" : undefined}
       title={plegada ? nombre : undefined}
       className={cn(

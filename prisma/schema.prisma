@@ -70,6 +70,9 @@ model Usuario {
   avisoPorCorreo   Boolean @default(true)
   avisoPorWhatsapp Boolean @default(true)
 
+  /// Si el usuario de clínica ya completó o cerró el tutorial de inicio.
+  tutorialVisto Boolean @default(false)
+
   invitadoPorId String?
   invitadoPor   Usuario?  @relation("Invitaciones", fields: [invitadoPorId], references: [id])
   invitados     Usuario[] @relation("Invitaciones")

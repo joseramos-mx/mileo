@@ -25,6 +25,8 @@ export type UsuarioEnSesion = {
   catalogoCompleto: boolean;
   /** Entró con la contraseña temporal de la administración: debe elegir la suya. */
   debeCambiarContrasena: boolean;
+  /** Si el usuario ya vio o cerró el tutorial de inicio. */
+  tutorialVisto: boolean;
 };
 
 export async function cerrarSesion() {
@@ -77,6 +79,7 @@ export const usuarioActual = cache(
       avisoPrivacidadVersion: usuario.avisoPrivacidadVersion,
       catalogoCompleto: usuario.catalogoCompleto,
       debeCambiarContrasena: usuario.debeCambiarContrasena,
+      tutorialVisto: usuario.tutorialVisto,
     };
   },
 );

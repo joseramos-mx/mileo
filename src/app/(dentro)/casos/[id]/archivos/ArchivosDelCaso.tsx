@@ -92,7 +92,11 @@ export function ArchivosDelCaso({
       </div>
 
       {apartados.map((apartado) => (
-        <div key={apartado.tipo} className="flex flex-col gap-2">
+        <div
+          key={apartado.tipo}
+          data-tour-archivos={apartado.tipo}
+          className="flex flex-col gap-2"
+        >
           <ZonaDeArchivos
             casoId={casoId}
             tipo={apartado.tipo}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { Arcada } from "@/generated/prisma/enums";
 import { DetalleDelDiente, Odontograma } from "@/componentes/Odontograma";
 import { TablaDelCaso } from "@/componentes/TablaDelCaso";
@@ -13,10 +13,12 @@ import {
   conDiente,
   quitarUnidad,
   unidadDeArcada,
+  unidadNueva,
   type UnidadDelCaso,
 } from "@/lib/tramos";
 import { useTresColumnas } from "@/lib/pantalla";
 import { CamposDeLaArcada, VistaDeArcadas } from "./VistaDeArcadas";
+import { TutorialDeCaptura } from "./TutorialDeCaptura";
 import {
   cambiarCatalogo,
   guardarEntregaRapida,
@@ -58,6 +60,7 @@ export function CapturaDeUnidades({
   unidadesIniciales,
   catalogoDeCotizacion,
   entregaRapidaInicial,
+  tutorialVisto = true,
 }: {
   casoId: string;
   /** Si este doctor ve el catálogo entero o la lista corta. */
@@ -67,6 +70,7 @@ export function CapturaDeUnidades({
   catalogoDeCotizacion: CatalogoDeCotizacion;
   /** `caso.entregaRapida`. */
   entregaRapidaInicial: boolean;
+  tutorialVisto?: boolean;
 }) {
   const [catalogoCompleto, setCatalogoCompleto] = useState(catalogoInicial);
   const [pestana, setPestana] = useState("dientes");
@@ -91,11 +95,32 @@ export function CapturaDeUnidades({
   );
   const [error, setError] = useState<string | null>(null);
   const [abierto, setAbierto] = useState<number | null>(null);
+  const [mostrarDemoTutorial, setMostrarDemoTutorial] = useState(false);
   const [entregaRapida, setEntregaRapida] = useState(entregaRapidaInicial);
   const tresColumnas = useTresColumnas();
   const [, empezar] = useTransition();
   // Si hubo que rellenar el método, la primera pasada sí guarda.
   const primeraVez = useRef(!faltabaMetodo);
+
+  const alCambiarDemoTutorial = useCallback((activo: boolean) => {
+    setMostrarDemoTutorial(activo);
+  }, []);
+
+  // Cuando el tutorial necesita enseñar los paneles de un diente y el caso
+  // todavía no tiene ninguno capturado, mostramos un diente 11 temporal en
+  // memoria (sin guardarlo en la base de datos).
+  const usandoDemo = mostrarDemoTutorial && unidades.length === 0;
+  const unidadesParaVista = useMemo<UnidadCapturada[]>(
+    () => (usandoDemo ? [unidadNueva(11, "CORONA_ANATOMICA")] : unidades),
+    [usandoDemo, unidades],
+  );
+  const abiertoParaVista = usandoDemo
+    ? 11
+    : abierto !== null
+      ? abierto
+      : mostrarDemoTutorial
+        ? (conDiente(unidades)[0]?.diente ?? null)
+        : null;
 
   // Guardado automático del borrador.
   useEffect(() => {
@@ -167,21 +192,28 @@ export function CapturaDeUnidades({
   // vean sin desplazarse, del lado que quepa.
   const detalle = (
     <DetalleDelDiente
-      diente={abierto}
-      unidades={unidades}
+      diente={abiertoParaVista}
+      unidades={unidadesParaVista}
       alCambiar={setUnidades}
     />
   );
 
-  const enDientes = conDiente(unidades).length;
-  const enArcadas = unidades.filter((u) => u.diente === null).length;
+  const enDientes = conDiente(unidadesParaVista).length;
+  const enArcadas = unidadesParaVista.filter((u) => u.diente === null).length;
 
   return (
     <section aria-labelledby="unidades" className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="unidades" className="text-subtitulo font-semibold text-primario">
-          ¿Qué lleva el caso?
-        </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="unidades" className="text-subtitulo font-semibold text-primario">
+            ¿Qué lleva el caso?
+          </h2>
+          <TutorialDeCaptura
+            casoId={casoId}
+            abrirAlInicio={!tutorialVisto && unidadesIniciales.length === 0}
+            alCambiarDemo={alCambiarDemoTutorial}
+          />
+        </div>
         <p aria-live="polite" className="text-minimo text-secundario">
           {guardado === "guardando"
             ? "Guardando…"
@@ -193,6 +225,7 @@ export function CapturaDeUnidades({
 
       {/* Dos pestañas y no dos pantallas: lo que se captura en una sigue ahí
           al volver, porque los dos paneles se quedan montados. */}
+      <div data-tour-captura="pestanas-dientes-arcadas">
       <Pestanas
         puesta={pestana}
         alCambiar={setPestana}
@@ -212,8 +245,8 @@ export function CapturaDeUnidades({
                   }
                 >
                   <Odontograma
-                    unidades={unidades}
-                    abierto={abierto}
+                    unidades={unidadesParaVista}
+                    abierto={abiertoParaVista}
                     alAbrir={setAbierto}
                     alCambiar={setUnidades}
                     catalogoCompleto={catalogoCompleto}
@@ -252,7 +285,7 @@ export function CapturaDeUnidades({
                 }
               >
                 <VistaDeArcadas
-                  unidades={unidades}
+                  unidades={unidadesParaVista}
                   abiertas={arcadasAbiertas}
                   alAbrir={setArcadasAbiertas}
                   catalogoCompleto={catalogoCompleto}
@@ -277,39 +310,43 @@ export function CapturaDeUnidades({
           },
         ]}
       />
+      </div>
 
       {/* Lo que lleva el caso, debajo de las dos pestañas y a todo lo ancho:
           se lee de corrido, venga de donde venga cada renglón. */}
-      <TablaDelCaso
-        unidades={unidades}
-        abierto={abierto}
-        alAbrir={(diente) => {
-          setPestana("dientes");
-          setAbierto(diente);
-        }}
-        alQuitar={(unidad) => {
-          setUnidades(quitarUnidad(unidades, unidad));
-          if (abierto === unidad.diente) setAbierto(null);
-        }}
-      />
+      <div data-tour-captura="tabla-caso">
+        <TablaDelCaso
+          unidades={unidadesParaVista}
+          abierto={abiertoParaVista}
+          alAbrir={(diente) => {
+            setPestana("dientes");
+            setAbierto(diente);
+          }}
+          alQuitar={(unidad) => {
+            setUnidades(quitarUnidad(unidades, unidad));
+            if (abierto === unidad.diente) setAbierto(null);
+          }}
+        />
+      </div>
 
       {/* Precio y para cuándo lo necesita. Lee las mismas unidades, así que se
           recalcula solo cuando el doctor cambia un trabajo en el odontograma. */}
-      <CalculadoraDePrecios
-        unidades={unidades.map((u) => ({
-          diente: u.diente ?? null,
-          arcada: u.arcada ?? null,
-          rol: u.rol,
-          material: u.material ?? null,
-          esImplante: u.esImplante,
-          retencion: u.retencion ?? null,
-          tramoId: u.tramoId ?? null,
-        }))}
-        catalogo={catalogoDeCotizacion}
-        entregaRapida={entregaRapida}
-        alCambiarEntregaRapida={setEntregaRapida}
-        className="lg:max-w-2xl"
-      />
+      <div data-tour-captura="calculadora-precios" className="lg:max-w-2xl">
+        <CalculadoraDePrecios
+          unidades={unidadesParaVista.map((u) => ({
+            diente: u.diente ?? null,
+            arcada: u.arcada ?? null,
+            rol: u.rol,
+            material: u.material ?? null,
+            esImplante: u.esImplante,
+            retencion: u.retencion ?? null,
+            tramoId: u.tramoId ?? null,
+          }))}
+          catalogo={catalogoDeCotizacion}
+          entregaRapida={entregaRapida}
+          alCambiarEntregaRapida={setEntregaRapida}
+        />
+      </div>
 
       {error ? (
         <p

@@ -13,6 +13,7 @@ import { resumirUnidades } from "@/lib/casos";
 import { PasosDelCaso, pasosDelAlta } from "@/componentes/PasosDelCaso";
 import { ArchivosDelCaso } from "./ArchivosDelCaso";
 import { ListaDeAdmision } from "./ListaDeAdmision";
+import { TutorialDeArchivos } from "./TutorialDeArchivos";
 
 export const metadata: Metadata = { title: "Archivos del caso · Mileo" };
 
@@ -26,9 +27,12 @@ export const metadata: Metadata = { title: "Archivos del caso · Mileo" };
  */
 export default async function PaginaDeArchivos({
   params,
+  searchParams,
 }: PageProps<"/casos/[id]/archivos">) {
   const usuario = await exigirUsuario();
   const { id } = await params;
+  const consulta = await searchParams;
+  const forzarTutorial = consulta.tutorial === "1";
 
   const caso = await prisma.caso.findFirst({
     where: { id, ...filtroDeCasos(usuario) },
@@ -59,15 +63,22 @@ export default async function PaginaDeArchivos({
 
         <PasosDelCaso pasos={pasosDelAlta(caso.id)} actual={3} />
 
-        <div>
-          <h1 className="text-titulo font-semibold text-primario">
-            Paciente {caso.paciente.folio} · {caso.paciente.iniciales}
-          </h1>
-          {/* Lo que quedó capturado en el paso anterior, para no tener que
-              regresar a verificarlo antes de mandar el caso. */}
-          <p className="mt-1 text-cuerpo text-secundario">
-            {resumirUnidades(caso.unidades)}
-          </p>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-titulo font-semibold text-primario">
+              Paciente {caso.paciente.folio} · {caso.paciente.iniciales}
+            </h1>
+            {/* Lo que quedó capturado en el paso anterior, para no tener que
+                regresar a verificarlo antes de mandar el caso. */}
+            <p className="mt-1 text-cuerpo text-secundario">
+              {resumirUnidades(caso.unidades)}
+            </p>
+          </div>
+          <TutorialDeArchivos
+            casoId={caso.id}
+            abrirAlInicio={!usuario.tutorialVisto && caso.archivos.length === 0}
+            forzarAbrir={forzarTutorial}
+          />
         </div>
       </header>
 

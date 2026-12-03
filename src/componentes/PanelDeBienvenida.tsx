@@ -98,7 +98,11 @@ export function PanelDeBienvenida({
             La primera va en azul lleno, como la destacada; las demás, de
             vidrio con un halo de luz detrás de la pieza. */}
         {puedeCrearCasos ? (
-          <nav aria-label="Empezar un caso nuevo" className="min-w-0 flex-1">
+          <nav
+            data-tour="accesos-rapidos"
+            aria-label="Empezar un caso nuevo"
+            className="min-w-0 flex-1"
+          >
             <ul className="grid h-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-rows-2">
               {ACCESOS.map((indicacion, posicion) => {
                 const { nombre, descripcion } = INDICACIONES[indicacion];

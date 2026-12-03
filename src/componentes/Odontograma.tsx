@@ -287,7 +287,7 @@ export function Odontograma({
 
         {/* En pantalla angosta el dibujo no se encoge por debajo de lo que se
             puede tocar con el dedo: se desplaza a lo ancho (§7). */}
-        <div className="overflow-x-auto">
+        <div data-tour-captura="odontograma" className="overflow-x-auto">
           <svg
             viewBox={vista}
             role="group"
@@ -698,6 +698,7 @@ function CatalogoDelDiente({
 
   return (
     <aside
+      data-tour-captura="catalogo-diente"
       aria-label={`Qué se le va a hacer al diente ${diente}`}
       className={cn(
         "flex flex-col gap-4 rounded-tarjeta bg-superficie p-4",
@@ -876,6 +877,7 @@ export function CamposDeLaUnidad({
 
   return (
     <section
+      data-tour-captura="detalle-diente"
       aria-label={`Detalle de ${titulo}`}
       className="flex flex-col gap-4 rounded-tarjeta border border-borde bg-superficie p-4"
     >

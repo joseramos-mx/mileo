@@ -17,6 +17,7 @@ import { TarjetaDeCaso } from "@/componentes/TarjetaDeCaso";
 import { TablaDeBorradores } from "@/componentes/TablaDeBorradores";
 import { EstadoVacio } from "@/componentes/EstadoVacio";
 import { BotonEnlace } from "@/componentes/Boton";
+import { TutorialDeInicio } from "@/componentes/TutorialDeInicio";
 import { RequiereAtencion } from "@/app/(dentro)/RequiereAtencion";
 
 export const metadata: Metadata = { title: "Inicio · Mileo" };
@@ -33,8 +34,14 @@ export const metadata: Metadata = { title: "Inicio · Mileo" };
  * lo que no cabe se desplaza dentro de sus columnas, en vez de alargar la
  * página. Los borradores quedan después del recuadro.
  */
-export default async function PaginaDeInicio() {
+export default async function PaginaDeInicio({
+  searchParams,
+}: {
+  searchParams: Promise<{ tutorial?: string }>;
+}) {
   const usuario = await exigirUsuario();
+  const consulta = await searchParams;
+  const forzarTutorial = consulta.tutorial === "1";
 
   // El laboratorio abre en "requiere atención": es su primera pantalla de la
   // mañana (O-5).
@@ -82,12 +89,21 @@ export default async function PaginaDeInicio() {
             </BotonEnlace>
           }
           ayuda={
-            <Link
-              className="text-enlace underline underline-offset-4"
-              href="/ayuda/guias-de-exportacion"
-            >
-              Ver cómo exportar desde mi escáner
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              <TutorialDeInicio
+                tutorialVisto={usuario.tutorialVisto}
+                abrirAlInicio
+                forzarAbrir={forzarTutorial}
+                etiquetaBoton="Ver tutorial de inicio"
+                varianteBoton="texto"
+              />
+              <Link
+                className="text-enlace underline underline-offset-4"
+                href="/ayuda/guias-de-exportacion"
+              >
+                Ver cómo exportar desde mi escáner
+              </Link>
+            </div>
           }
         />
       </div>
@@ -179,6 +195,14 @@ export default async function PaginaDeInicio() {
           </div>
           <TablaDeBorradores borradores={borradores} />
         </section>
+      ) : null}
+      {forzarTutorial || !usuario.tutorialVisto ? (
+        <TutorialDeInicio
+          tutorialVisto={usuario.tutorialVisto}
+          abrirAlInicio={!usuario.tutorialVisto}
+          forzarAbrir={forzarTutorial}
+          mostrarBoton={false}
+        />
       ) : null}
     </div>
   );

@@ -115,6 +115,11 @@ export function NavegacionInferior({ destinos }: { destinos: Destino[] }) {
             <li key={href} className="min-w-0 flex-1">
               <Link
                 href={href}
+                data-tour={
+                  href === "/"
+                    ? "nav-inicio"
+                    : `nav-${href.replace(/^\//, "").replace(/\//g, "-")}`
+                }
                 aria-current={activo ? "page" : undefined}
                 className={cn(
                   "alto-tactil flex flex-col items-center justify-center gap-1 px-1 py-2",

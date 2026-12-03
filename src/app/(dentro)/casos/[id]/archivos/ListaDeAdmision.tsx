@@ -28,6 +28,7 @@ export function ListaDeAdmision({
 
   return (
     <section
+      data-tour-archivos="lista-admision"
       aria-labelledby="admision"
       className="flex flex-col gap-4 rounded-contenedor border border-borde bg-superficie p-5"
     >
@@ -84,21 +85,23 @@ export function ListaDeAdmision({
         {error ?? ""}
       </p>
 
-      <Boton
-        type="button"
-        tono="principal"
-        tamano="grande"
-        ancho="completo"
-        disabled={!listo || enviando}
-        onClick={() =>
-          empezar(async () => {
-            const resultado = await ejecutar(() => enviarCaso(casoId));
-            if (resultado?.error) setError(resultado.error);
-          })
-        }
-      >
-        {enviando ? "Mandando…" : "Mandar el caso al laboratorio"}
-      </Boton>
+      <div data-tour-archivos="boton-enviar">
+        <Boton
+          type="button"
+          tono="principal"
+          tamano="grande"
+          ancho="completo"
+          disabled={!listo || enviando}
+          onClick={() =>
+            empezar(async () => {
+              const resultado = await ejecutar(() => enviarCaso(casoId));
+              if (resultado?.error) setError(resultado.error);
+            })
+          }
+        >
+          {enviando ? "Mandando…" : "Mandar el caso al laboratorio"}
+        </Boton>
+      </div>
 
       {!listo ? (
         <p className="text-center text-minimo text-secundario">

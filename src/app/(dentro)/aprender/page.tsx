@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { exigirUsuario } from "@/lib/autorizacion";
+import { exigirUsuario, esDeLaClinica } from "@/lib/autorizacion";
 import { EstadoVacio } from "@/componentes/EstadoVacio";
+import { BotonEnlace } from "@/componentes/Boton";
 
 export const metadata: Metadata = { title: "Aprender · Mileo" };
 
@@ -14,12 +15,19 @@ export const metadata: Metadata = { title: "Aprender · Mileo" };
  * dice la verdad en vez de fingir datos.
  */
 export default async function PaginaAprender() {
-  await exigirUsuario();
+  const usuario = await exigirUsuario();
 
   return (
     <EstadoVacio
       titulo="Guías para sacarle todo a su escáner"
       explicacion="Por ahora tengo las guías de exportación por marca de escáner. Vaya a Ayuda y las encuentra ahí; pronto sumo los videos del laboratorio."
+      accion={
+        esDeLaClinica(usuario) ? (
+          <BotonEnlace href="/?tutorial=1" tono="borde">
+            Abrir tutorial de inicio
+          </BotonEnlace>
+        ) : undefined
+      }
       ayuda={
         <Link
           className="text-enlace underline underline-offset-4"

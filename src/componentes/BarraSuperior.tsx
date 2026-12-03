@@ -28,6 +28,7 @@ export function BarraSuperior({
         <div className="flex flex-1 items-center justify-end gap-3">
           <Link
             href="/casos/nuevo"
+            data-tour="nuevo-caso"
             className={cn(
               "area-tactil inline-flex shrink-0 items-center gap-1.5 rounded-full",
               "bg-accion px-5 text-cuerpo font-medium text-sobre-accion",
@@ -69,6 +70,7 @@ function BarraDeMeta({
 
   return (
     <div
+      data-tour="meta-mes"
       role="progressbar"
       aria-valuemin={0}
       aria-valuemax={objetivo}
