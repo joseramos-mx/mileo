@@ -62,7 +62,7 @@ export function PanelDeBienvenida({
       aria-labelledby="bienvenida"
       className={cn(
         "filo-de-luz shrink-0 overflow-hidden rounded-contenedor bg-portada/70 backdrop-blur-xl",
-        "xl:h-[48%] xl:min-h-[20rem] xl:max-h-[32rem]",
+        "xl:min-h-[22.5rem] xl:max-h-[34rem]",
       )}
     >
       <div className="flex h-full flex-col gap-6 p-6 xl:flex-row xl:items-stretch 2xl:gap-8">
@@ -113,7 +113,7 @@ export function PanelDeBienvenida({
                     <Link
                       href={`/casos/nuevo?indicacion=${indicacion}`}
                       className={cn(
-                        "group relative isolate flex h-full flex-col justify-between overflow-hidden rounded-tarjeta p-5",
+                        "group relative isolate flex h-full flex-col justify-between overflow-hidden rounded-tarjeta p-4 2xl:p-5",
                         destacada
                           ? "filo-de-luz bg-linear-to-br from-accion to-[color-mix(in_oklab,var(--color-accion),black_45%)] text-white"
                           : "vidrio vidrio-toque text-primario",
@@ -170,7 +170,7 @@ export function PanelDeBienvenida({
                         </span>
                       </span>
 
-                      <span className="mt-4 flex items-center gap-2.5">
+                      <span className="mt-2 flex items-center gap-2.5 2xl:mt-3">
                         <span
                           className={cn(
                             "flex size-7 items-center justify-center rounded-full transition-transform duration-150 group-hover:rotate-45",
