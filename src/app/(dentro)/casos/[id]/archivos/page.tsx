@@ -63,22 +63,22 @@ export default async function PaginaDeArchivos({
 
         <PasosDelCaso pasos={pasosDelAlta(caso.id)} actual={3} />
 
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-titulo font-semibold text-primario">
               Paciente {caso.paciente.folio} · {caso.paciente.iniciales}
             </h1>
-            {/* Lo que quedó capturado en el paso anterior, para no tener que
-                regresar a verificarlo antes de mandar el caso. */}
-            <p className="mt-1 text-cuerpo text-secundario">
-              {resumirUnidades(caso.unidades)}
-            </p>
+            <TutorialDeArchivos
+              casoId={caso.id}
+              abrirAlInicio={!usuario.tutorialVisto && caso.archivos.length === 0}
+              forzarAbrir={forzarTutorial}
+            />
           </div>
-          <TutorialDeArchivos
-            casoId={caso.id}
-            abrirAlInicio={!usuario.tutorialVisto && caso.archivos.length === 0}
-            forzarAbrir={forzarTutorial}
-          />
+          {/* Lo que quedó capturado en el paso anterior, para no tener que
+              regresar a verificarlo antes de mandar el caso. */}
+          <p className="w-full text-cuerpo text-secundario">
+            {resumirUnidades(caso.unidades)}
+          </p>
         </div>
       </header>
 
