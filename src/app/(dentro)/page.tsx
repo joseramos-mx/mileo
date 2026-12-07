@@ -113,7 +113,7 @@ export default async function PaginaDeInicio({
   return (
     <div className="flex flex-col gap-4">
       {/* Lo que cabe en una pantalla: la bienvenida y el recuadro. */}
-      <div className="flex flex-col gap-4 xl:h-[calc(100dvh-6rem)] xl:min-h-[38rem]">
+      <div className="flex flex-col gap-4 xl:min-h-[42rem] xl:h-[calc(100dvh-6rem)]">
         <PanelDeBienvenida
           nombreDePila={nombreDePila}
           cuantosLeTocan={leTocan.length}

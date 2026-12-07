@@ -75,13 +75,13 @@ export function TarjetaDeEscaner({
   return (
     <section
       aria-labelledby="escaner"
-      className="vidrio flex h-full shrink-0 gap-4 overflow-hidden rounded-contenedor p-4 max-lg:min-h-[22rem] sm:p-6"
+      className="vidrio flex h-full shrink-0 gap-4 overflow-hidden rounded-contenedor p-4 max-lg:min-h-[18rem] xl:p-5"
     >
       {/* La foto del equipo, de arriba abajo. La entrega el equipo de diseño (§9). */}
       {/* El ancho va en proporción y no en rem fijos: con el texto al 200% una
           columna fija se come la tarjeta entera (§7). */}
       {/* La foto ocupa el alto del recuadro, de un lado, bien espaciada. */}
-      <div className="flex w-[38%] max-w-40 shrink-0 items-center justify-center py-2">
+      <div className="flex w-[34%] max-w-36 shrink-0 items-center justify-center py-1">
         {escaner.fotoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -97,7 +97,7 @@ export function TarjetaDeEscaner({
         )}
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-y-auto sin-barra">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
         {dias !== null ? (
           <p className="text-menor wrap-break-word text-secundario">
             <span className="font-semibold text-primario">
@@ -108,33 +108,39 @@ export function TarjetaDeEscaner({
           </p>
         ) : null}
 
-        <h2
-          id="escaner"
-          className="mt-auto pt-6 text-titulo font-semibold text-primario"
-        >
-          Su escáner
-        </h2>
-        <p className="mt-1 text-menor text-secundario">
-          {escaner.marca} {escaner.modelo}
-        </p>
+        <div>
+          <h2
+            id="escaner"
+            className="text-subtitulo font-semibold text-primario xl:text-titulo"
+          >
+            Su escáner
+          </h2>
+          <p className="mt-0.5 text-menor text-secundario">
+            {escaner.marca} {escaner.modelo}
+          </p>
 
-        <p className="mt-3 flex items-center gap-2 text-cuerpo text-primario">
-          <Icono aria-hidden="true" size={18} weight="fill" className={clase} />
-          {texto}
-        </p>
+          <p className="mt-2 flex items-center gap-2 text-menor text-primario xl:text-cuerpo">
+            <Icono
+              aria-hidden="true"
+              size={18}
+              weight="fill"
+              className={`shrink-0 ${clase}`}
+            />
+            <span>{texto}</span>
+          </p>
+        </div>
 
-        {/* Van pegados como en el diseño, pero con alto suficiente para que
-            sean dos objetivos distintos de tocar (§7, 24 px mínimo). */}
-        <div className="mt-3 flex flex-col">
+        {/* Enlaces visibles siempre sin quedar ocultos en un scroll. */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           <Link
             href="/ayuda"
-            className="inline-flex w-fit items-center py-2 text-menor text-secundario underline underline-offset-4 hover:text-primario"
+            className="inline-flex w-fit items-center py-1 text-menor text-secundario underline underline-offset-4 hover:text-primario"
           >
             Necesito ayuda
           </Link>
           <Link
             href="/aprender"
-            className="inline-flex w-fit items-center py-2 text-menor text-secundario underline underline-offset-4 hover:text-primario"
+            className="inline-flex w-fit items-center py-1 text-menor text-secundario underline underline-offset-4 hover:text-primario"
           >
             Más información
           </Link>
