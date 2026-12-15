@@ -34,7 +34,17 @@ export type GuiaGeneradaEnvia = {
   totalPriceCentavos: number;
 };
 
-const PAQUETERIAS_MX = ["estafeta", "fedex", "dhl", "redpack", "ups"] as const;
+const PAQUETERIAS_MX = [
+  "estafeta",
+  "fedex",
+  "dhl",
+  "dhl2",
+  "redpack",
+  "ups",
+  "afimex",
+  "paquetexpress",
+  "jtexpress",
+] as const;
 
 export function tieneEnvia(): boolean {
   return Boolean(process.env.ENVIA_API_TOKEN?.trim());
