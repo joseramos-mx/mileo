@@ -1,11 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Plus } from "@phosphor-icons/react";
+import { usePathname } from "next/navigation";
+import { Plus, UserPlus } from "@phosphor-icons/react";
+import { ModalAgregarDoctor } from "@/componentes/ModalAgregarDoctor";
 import { cn } from "@/lib/utilidades";
 
 /**
- * La barra de arriba del inicio: la meta del mes y crear caso.
+ * La barra de arriba del inicio: la meta del mes, agregar doctor (en punto de
+ * venta) y crear caso.
  *
  * La meta es una sola barra: la parte llena es lo que va del mes y el número de
  * la derecha lo dice también con cifras, porque el color nunca puede ser el
@@ -14,31 +18,65 @@ import { cn } from "@/lib/utilidades";
 export function BarraSuperior({
   meta,
   puedeCrearCasos,
+  esPuntoVenta = false,
 }: {
   meta: { hechos: number; objetivo: number } | null;
   puedeCrearCasos: boolean;
+  esPuntoVenta?: boolean;
 }) {
-  if (!meta && !puedeCrearCasos) return null;
+  const [modalDoctorAbierto, setModalDoctorAbierto] = useState(false);
+  const ruta = usePathname();
+  const estaCreandoCaso =
+    ruta === "/casos/nuevo" ||
+    (ruta?.startsWith("/casos/") &&
+      (ruta.endsWith("/capturar") || ruta.endsWith("/archivos")));
+  const mostrarNuevoCaso = puedeCrearCasos && !estaCreandoCaso;
+
+  if (!meta && !mostrarNuevoCaso && !esPuntoVenta) return null;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       {meta ? <BarraDeMeta {...meta} /> : <span />}
 
-      {puedeCrearCasos ? (
-        <div className="flex flex-1 items-center justify-end gap-3">
-          <Link
-            href="/casos/nuevo"
-            data-tour="nuevo-caso"
-            className={cn(
-              "area-tactil inline-flex shrink-0 items-center gap-1.5 rounded-full",
-              "bg-accion px-5 text-cuerpo font-medium text-sobre-accion",
-              "transition-colors duration-150 hover:bg-accion-encima",
-            )}
-          >
-            <Plus aria-hidden="true" size={16} weight="bold" />
-            Nuevo caso
-          </Link>
+      {mostrarNuevoCaso || esPuntoVenta ? (
+        <div className="flex flex-1 flex-wrap items-center justify-end gap-3">
+          {esPuntoVenta ? (
+            <button
+              type="button"
+              onClick={() => setModalDoctorAbierto(true)}
+              className={cn(
+                "vidrio vidrio-toque area-tactil inline-flex shrink-0 items-center gap-1.5 rounded-full",
+                "px-5 text-cuerpo font-medium text-primario",
+                "transition-colors duration-150",
+              )}
+            >
+              <UserPlus aria-hidden="true" size={16} weight="bold" />
+              Agregar doctor
+            </button>
+          ) : null}
+
+          {mostrarNuevoCaso ? (
+            <Link
+              href="/casos/nuevo"
+              data-tour="nuevo-caso"
+              className={cn(
+                "area-tactil inline-flex shrink-0 items-center gap-1.5 rounded-full",
+                "bg-accion px-5 text-cuerpo font-medium text-sobre-accion",
+                "transition-colors duration-150 hover:bg-accion-encima",
+              )}
+            >
+              <Plus aria-hidden="true" size={16} weight="bold" />
+              Nuevo caso
+            </Link>
+          ) : null}
         </div>
+      ) : null}
+
+      {esPuntoVenta ? (
+        <ModalAgregarDoctor
+          abierto={modalDoctorAbierto}
+          alCerrar={() => setModalDoctorAbierto(false)}
+        />
       ) : null}
     </div>
   );

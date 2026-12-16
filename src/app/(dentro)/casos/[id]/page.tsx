@@ -89,6 +89,7 @@ export default async function PaginaDeCaso({
     include: {
       paciente: true,
       doctor: { select: { nombreCompleto: true } },
+      doctorPuntoVenta: { select: { nombre: true, telefono: true } },
       tecnico: { select: { nombreCompleto: true, fotoUrl: true } },
       unidades: { orderBy: { diente: "asc" } },
       archivos: { orderBy: { creadoEn: "desc" } },
@@ -244,7 +245,11 @@ export default async function PaginaDeCaso({
             </h1>
             <p className="mt-1 text-menor text-secundario">
               Caso {caso.folio} · {INDICACIONES[caso.indicacion].nombre}
-              {delLaboratorio ? ` · ${caso.doctor.nombreCompleto}` : ""}
+              {caso.doctorPuntoVenta
+                ? ` · ${caso.doctorPuntoVenta.nombre} (${caso.doctorPuntoVenta.telefono})`
+                : delLaboratorio
+                  ? ` · ${caso.doctor.nombreCompleto}`
+                  : ""}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -287,9 +292,10 @@ export default async function PaginaDeCaso({
           <MoverEtapaDelLaboratorio
             casoId={caso.id}
             etapa={caso.etapa}
-            tieneAprobacion={caso.aprobaciones.some(
-              (a) => a.decision === "APROBADO",
-            )}
+            tieneAprobacion={
+              caso.creadoPorLaboratorio ||
+              caso.aprobaciones.some((a) => a.decision === "APROBADO")
+            }
             tieneCalidad={caso.controlDeCalidad !== null}
           />
         ) : null}

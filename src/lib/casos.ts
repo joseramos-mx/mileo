@@ -40,6 +40,7 @@ export const seleccionDeTarjeta = {
   enRiesgo: true,
   paciente: { select: { folio: true, iniciales: true } },
   doctor: { select: { nombreCompleto: true } },
+  doctorPuntoVenta: { select: { nombre: true, telefono: true } },
   clinica: { select: { nombre: true } },
   tecnico: { select: { nombreCompleto: true, fotoUrl: true } },
   unidades: {
@@ -93,6 +94,7 @@ type CasoCrudo = {
   enRiesgo: boolean;
   paciente: { folio: string; iniciales: string };
   doctor?: { nombreCompleto: string } | null;
+  doctorPuntoVenta?: { nombre: string; telefono: string } | null;
   clinica?: { nombre: string } | null;
   tecnico: { nombreCompleto: string; fotoUrl: string | null } | null;
   unidades: UnidadResumible[];
@@ -195,7 +197,7 @@ export function paraTarjeta(caso: CasoCrudo): CasoParaTarjeta {
     fechaEntregaComprometida: caso.fechaEntregaComprometida,
     enRiesgo: caso.enRiesgo,
     paciente: caso.paciente,
-    doctor: caso.doctor?.nombreCompleto ?? null,
+    doctor: caso.doctorPuntoVenta?.nombre ?? caso.doctor?.nombreCompleto ?? null,
     clinica: caso.clinica?.nombre ?? null,
     indicacionNombre: INDICACIONES[caso.indicacion].nombre,
     resumenCompleto: resumirUnidades(caso.unidades),
@@ -272,6 +274,7 @@ export async function borradoresDeLaClinica(
       actualizadoEn: true,
       paciente: { select: { folio: true, iniciales: true, nombreCompleto: true } },
       doctor: { select: { nombreCompleto: true } },
+      doctorPuntoVenta: { select: { nombre: true, telefono: true } },
       clinica: { select: { nombre: true } },
       unidades: {
         select: { diente: true, rol: true, material: true, color: true },
@@ -289,7 +292,7 @@ export async function borradoresDeLaClinica(
     folioPaciente: caso.paciente.folio,
     inicialesPaciente: caso.paciente.iniciales,
     nombrePaciente: caso.paciente.nombreCompleto ?? "",
-    doctor: caso.doctor.nombreCompleto,
+    doctor: caso.doctorPuntoVenta?.nombre ?? caso.doctor.nombreCompleto,
     clinica: caso.clinica.nombre,
     indicacion: caso.indicacion,
     cuantasUnidades: soloPiezas(caso.unidades).length,

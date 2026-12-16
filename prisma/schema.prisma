@@ -18,6 +18,7 @@ enum Rol {
   ADMIN
   LABORATORIO
   CLINICA
+  PUNTO_VENTA
 }
 
 model Clinica {
@@ -89,10 +90,27 @@ model Usuario {
   aprobaciones       Aprobacion[]
   mensajes           Mensaje[]
   avisos             Aviso[]
-  calidadCerrada     ControlDeCalidad[] @relation("QuienCerroCalidad")
-  calidadAutorizada  ControlDeCalidad[] @relation("QuienAutorizo")
+  calidadCerrada      ControlDeCalidad[]   @relation("QuienCerroCalidad")
+  calidadAutorizada   ControlDeCalidad[]   @relation("QuienAutorizo")
+  doctoresRegistrados DoctorPuntoVenta[]   @relation("DoctoresDePuntoVenta")
 
   @@index([clinicaId])
+}
+
+/// Doctores asociados registrados por un usuario con rol PUNTO_VENTA.
+model DoctorPuntoVenta {
+  id           String  @id @default(cuid())
+  nombre       String
+  telefono     String
+  puntoVentaId String
+  puntoVenta   Usuario @relation("DoctoresDePuntoVenta", fields: [puntoVentaId], references: [id], onDelete: Cascade)
+
+  casos Caso[]
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  @@index([puntoVentaId])
 }
 
 // Invitacion del laboratorio (O-1). Sirve para sumar gente a una clinica o dar
@@ -266,6 +284,9 @@ model Caso {
   doctorId String
   doctor   Usuario @relation("DoctorDelCaso", fields: [doctorId], references: [id])
 
+  doctorPuntoVentaId String?
+  doctorPuntoVenta   DoctorPuntoVenta? @relation(fields: [doctorPuntoVentaId], references: [id], onDelete: SetNull)
+
   creadoPorId String
   creadoPor   Usuario @relation("CreadorDelCaso", fields: [creadoPorId], references: [id])
 
@@ -298,8 +319,9 @@ model Caso {
   /// tarifas cambian: un caso ya enviado no debe cambiar de precio después.
   cotizacion    Json?
 
-  enRiesgo     Boolean @default(false)
-  motivoRiesgo String?
+  enRiesgo             Boolean @default(false)
+  motivoRiesgo         String?
+  creadoPorLaboratorio Boolean @default(false)
 
   // Rehacer como caso hijo ligado al original (O-7)
   casoOrigenId String?
@@ -320,6 +342,7 @@ model Caso {
 
   @@index([clinicaId, etapa])
   @@index([doctorId])
+  @@index([doctorPuntoVentaId])
   @@index([fechaEntregaComprometida])
 }
 

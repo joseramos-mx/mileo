@@ -347,6 +347,7 @@ export const ROLES: Record<Rol, string> = {
   ADMIN: "Admin",
   LABORATORIO: "Laboratorio",
   CLINICA: "Clínica",
+  PUNTO_VENTA: "Punto de venta",
 };
 
 export const ROLES_DEL_LABORATORIO: Rol[] = ["ADMIN", "LABORATORIO"];

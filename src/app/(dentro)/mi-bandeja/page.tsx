@@ -36,6 +36,7 @@ export default async function PaginaDeMiBandeja() {
     where: { esBorrador: false, etapa: { in: etapas } },
     select: {
       ...seleccionDeTarjeta,
+      creadoPorLaboratorio: true,
       doctor: { select: { nombreCompleto: true } },
       aprobaciones: { select: { decision: true } },
     },
@@ -73,9 +74,10 @@ export default async function PaginaDeMiBandeja() {
                 <TerminarEtapa
                   casoId={caso.id}
                   etapa={caso.etapa}
-                  tieneAprobacion={caso.aprobaciones.some(
-                    (a) => a.decision === "APROBADO",
-                  )}
+                  tieneAprobacion={
+                    caso.creadoPorLaboratorio ||
+                    caso.aprobaciones.some((a) => a.decision === "APROBADO")
+                  }
                 />
               </div>
             </li>

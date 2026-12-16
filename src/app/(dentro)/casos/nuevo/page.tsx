@@ -1,28 +1,50 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { exigirUsuario } from "@/lib/autorizacion";
+import {
+  exigirUsuario,
+  esDelLaboratorio,
+  esPuntoDeVenta,
+} from "@/lib/autorizacion";
+import { prisma } from "@/lib/prisma";
 import { siguienteFolioDePaciente } from "@/lib/casos";
 import { PasosDelCaso, pasosDelAlta } from "@/componentes/PasosDelCaso";
 import { FormularioDeCaso } from "./FormularioDeCaso";
 
 export const metadata: Metadata = { title: "Crear caso · Mileo" };
 
-/**
- * Alta de caso, primer paso (SKILL.md O-2).
- *
- * Alta de caso, paso 1: de quién es el caso.
- *
- * Sólo el paciente. Lo que se le va a hacer se captura diente por diente en el
- * paso 2, con el odontograma y el catálogo completo enfrente; preguntar aquí
- * "qué necesita" era pedir el mismo dato dos veces y en desorden.
- *
- * Celular primero: se usa de pie, con prisa, a veces con guantes (§6.2).
- */
 export default async function PaginaDeCasoNuevo() {
   const usuario = await exigirUsuario();
-  const folioSugerido = usuario.clinicaId
-    ? await siguienteFolioDePaciente(usuario.clinicaId)
-    : "1";
+  const puntoVenta = esPuntoDeVenta(usuario);
+  const delLaboratorio = esDelLaboratorio(usuario);
+  const requiereDoctorAsociado = puntoVenta || delLaboratorio;
+
+  let clinicaIdParaFolio = usuario.clinicaId;
+  if (!clinicaIdParaFolio && delLaboratorio) {
+    const interna = await prisma.clinica.findFirst({
+      where: { nombre: "Laboratorio · Casos directos" },
+      select: { id: true },
+    });
+    clinicaIdParaFolio = interna?.id ?? null;
+  }
+
+  const [folioSugerido, doctores] = await Promise.all([
+    clinicaIdParaFolio ? siguienteFolioDePaciente(clinicaIdParaFolio) : "1",
+    puntoVenta
+      ? prisma.doctorPuntoVenta.findMany({
+          where: { puntoVentaId: usuario.id },
+          select: { id: true, nombre: true, telefono: true },
+          orderBy: { nombre: "asc" },
+        })
+      : delLaboratorio
+        ? prisma.doctorPuntoVenta.findMany({
+            where: {
+              puntoVenta: { rol: { in: ["LABORATORIO", "ADMIN"] } },
+            },
+            select: { id: true, nombre: true, telefono: true },
+            orderBy: { nombre: "asc" },
+          })
+        : Promise.resolve([]),
+  ]);
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
@@ -47,7 +69,11 @@ export default async function PaginaDeCasoNuevo() {
         </div>
       </header>
 
-      <FormularioDeCaso folioSugerido={folioSugerido} />
+      <FormularioDeCaso
+        folioSugerido={folioSugerido}
+        esPuntoVenta={requiereDoctorAsociado}
+        doctoresIniciales={doctores}
+      />
     </div>
   );
 }

@@ -61,6 +61,7 @@ export function CapturaDeUnidades({
   catalogoDeCotizacion,
   entregaRapidaInicial,
   tutorialVisto = true,
+  delLaboratorio = false,
 }: {
   casoId: string;
   /** Si este doctor ve el catálogo entero o la lista corta. */
@@ -71,6 +72,7 @@ export function CapturaDeUnidades({
   /** `caso.entregaRapida`. */
   entregaRapidaInicial: boolean;
   tutorialVisto?: boolean;
+  delLaboratorio?: boolean;
 }) {
   const [catalogoCompleto, setCatalogoCompleto] = useState(catalogoInicial);
   const [pestana, setPestana] = useState("dientes");
@@ -331,22 +333,24 @@ export function CapturaDeUnidades({
 
       {/* Precio y para cuándo lo necesita. Lee las mismas unidades, así que se
           recalcula solo cuando el doctor cambia un trabajo en el odontograma. */}
-      <div data-tour-captura="calculadora-precios" className="lg:max-w-2xl">
-        <CalculadoraDePrecios
-          unidades={unidadesParaVista.map((u) => ({
-            diente: u.diente ?? null,
-            arcada: u.arcada ?? null,
-            rol: u.rol,
-            material: u.material ?? null,
-            esImplante: u.esImplante,
-            retencion: u.retencion ?? null,
-            tramoId: u.tramoId ?? null,
-          }))}
-          catalogo={catalogoDeCotizacion}
-          entregaRapida={entregaRapida}
-          alCambiarEntregaRapida={setEntregaRapida}
-        />
-      </div>
+      {!delLaboratorio ? (
+        <div data-tour-captura="calculadora-precios" className="lg:max-w-2xl">
+          <CalculadoraDePrecios
+            unidades={unidadesParaVista.map((u) => ({
+              diente: u.diente ?? null,
+              arcada: u.arcada ?? null,
+              rol: u.rol,
+              material: u.material ?? null,
+              esImplante: u.esImplante,
+              retencion: u.retencion ?? null,
+              tramoId: u.tramoId ?? null,
+            }))}
+            catalogo={catalogoDeCotizacion}
+            entregaRapida={entregaRapida}
+            alCambiarEntregaRapida={setEntregaRapida}
+          />
+        </div>
+      ) : null}
 
       {error ? (
         <p

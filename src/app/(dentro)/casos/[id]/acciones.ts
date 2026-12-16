@@ -229,7 +229,11 @@ export async function cambiarEtapa(
     return mandarDisenoAAprobacion(casoId);
   }
 
-  if (nueva === "EN_FABRICACION" && !sePuedeFabricar(caso)) {
+  if (
+    nueva === "EN_FABRICACION" &&
+    !caso.creadoPorLaboratorio &&
+    !sePuedeFabricar(caso)
+  ) {
     return {
       error:
         `El caso ${caso.folio} no tiene aprobación registrada del doctor. ` +

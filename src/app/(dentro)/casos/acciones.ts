@@ -4,11 +4,16 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { exigirUsuario, filtroDeCasos } from "@/lib/autorizacion";
+import {
+  exigirUsuario,
+  esDelLaboratorio,
+  filtroDeCasos,
+} from "@/lib/autorizacion";
 import { registrarEvento } from "@/lib/bitacora";
 import { siguienteFolio, siguienteFolioDePaciente } from "@/lib/casos";
 import { sePuedeEnviar, loQueFalta } from "@/lib/admision";
 import { empujarTicketARaspberry } from "@/lib/ticket";
+import { calcularFechaDeEntrega } from "@/lib/etapas";
 import { congelarCotizacion } from "@/lib/cotizador-caso";
 import { arcadaDe, nombreDelTramo, tramosDe } from "@/lib/tramos";
 import {
@@ -49,6 +54,7 @@ const esquemaBorrador = z.object({
     .min(2, "Escriba al menos dos iniciales.")
     .max(10),
   nombreCompleto: z.string().trim().max(120).optional(),
+  doctorPuntoVentaId: z.string().trim().optional(),
 });
 
 export type ResultadoDeBorrador = {
@@ -61,8 +67,34 @@ export async function crearBorrador(
   datos: FormData,
 ): Promise<ResultadoDeBorrador> {
   const usuario = await exigirUsuario();
+  const delLaboratorio = esDelLaboratorio(usuario);
 
-  if (!usuario.clinicaId) {
+  let clinicaId = usuario.clinicaId;
+  if (!clinicaId && usuario.rol === "PUNTO_VENTA") {
+    const clinicaPV = await prisma.clinica.create({
+      data: { nombre: `Punto de venta · ${usuario.nombreCompleto}` },
+    });
+    await prisma.usuario.update({
+      where: { id: usuario.id },
+      data: { clinicaId: clinicaPV.id },
+    });
+    clinicaId = clinicaPV.id;
+  } else if (!clinicaId && delLaboratorio) {
+    const existente = await prisma.clinica.findFirst({
+      where: { nombre: "Laboratorio · Casos directos" },
+      select: { id: true },
+    });
+    if (existente) {
+      clinicaId = existente.id;
+    } else {
+      const creada = await prisma.clinica.create({
+        data: { nombre: "Laboratorio · Casos directos" },
+      });
+      clinicaId = creada.id;
+    }
+  }
+
+  if (!clinicaId) {
     return {
       error:
         "Su cuenta todavía no está ligada a una clínica. Escríbanos y lo resolvemos.",
@@ -74,6 +106,7 @@ export async function crearBorrador(
     folioSugerido: datos.get("folioSugerido") || undefined,
     iniciales: datos.get("iniciales"),
     nombreCompleto: datos.get("nombreCompleto") || undefined,
+    doctorPuntoVentaId: datos.get("doctorPuntoVentaId") || undefined,
   });
 
   if (!leido.success) {
@@ -82,6 +115,32 @@ export async function crearBorrador(
       errores[String(problema.path[0])] = problema.message;
     }
     return { errores };
+  }
+
+  let doctorPuntoVentaId: string | null = null;
+  if (usuario.rol === "PUNTO_VENTA" || delLaboratorio) {
+    const idDoc = leido.data.doctorPuntoVentaId;
+    if (!idDoc) {
+      return {
+        errores: {
+          doctorPuntoVentaId: "Seleccione o agregue un doctor para este caso.",
+        },
+      };
+    }
+    const doctorAsociado = await prisma.doctorPuntoVenta.findFirst({
+      where: delLaboratorio
+        ? { id: idDoc, puntoVenta: { rol: { in: ["LABORATORIO", "ADMIN"] } } }
+        : { id: idDoc, puntoVentaId: usuario.id },
+      select: { id: true },
+    });
+    if (!doctorAsociado) {
+      return {
+        errores: {
+          doctorPuntoVentaId: "El doctor seleccionado no es válido para su cuenta.",
+        },
+      };
+    }
+    doctorPuntoVentaId = doctorAsociado.id;
   }
 
   const { iniciales, nombreCompleto, folioSugerido } = leido.data;
@@ -93,22 +152,22 @@ export async function crearBorrador(
   if (folioSugerido && folioPaciente === folioSugerido) {
     const yaEsta = await prisma.paciente.findUnique({
       where: {
-        clinicaId_folio: { clinicaId: usuario.clinicaId, folio: folioPaciente },
+        clinicaId_folio: { clinicaId, folio: folioPaciente },
       },
       select: { id: true },
     });
-    if (yaEsta) folioPaciente = await siguienteFolioDePaciente(usuario.clinicaId);
+    if (yaEsta) folioPaciente = await siguienteFolioDePaciente(clinicaId);
   }
 
   const doctorId = usuario.id;
 
   const paciente = await prisma.paciente.upsert({
     where: {
-      clinicaId_folio: { clinicaId: usuario.clinicaId, folio: folioPaciente },
+      clinicaId_folio: { clinicaId, folio: folioPaciente },
     },
     update: { iniciales, ...(nombreCompleto ? { nombreCompleto } : {}) },
     create: {
-      clinicaId: usuario.clinicaId,
+      clinicaId,
       folio: folioPaciente,
       iniciales,
       nombreCompleto: nombreCompleto ?? null,
@@ -118,9 +177,11 @@ export async function crearBorrador(
   const caso = await prisma.caso.create({
     data: {
       folio: await siguienteFolio(paciente.folio),
-      clinicaId: usuario.clinicaId,
+      clinicaId,
       doctorId,
+      doctorPuntoVentaId,
       creadoPorId: usuario.id,
+      creadoPorLaboratorio: delLaboratorio,
       pacienteId: paciente.id,
       // Arranca en lo más común y se recalcula sola con cada guardado del
       // paso 2, según lo que el doctor vaya capturando.
@@ -430,8 +491,12 @@ export async function guardarEntregaRapida(
 
 // ------------------------------------------------------------- enviar caso
 
-export async function enviarCaso(casoId: string): Promise<{ error?: string }> {
+export async function enviarCaso(
+  casoId: string,
+  omitirArchivos = false,
+): Promise<{ error?: string }> {
   const usuario = await exigirUsuario();
+  const delLaboratorio = esDelLaboratorio(usuario);
 
   const caso = await prisma.caso.findFirst({
     where: { id: casoId, ...filtroDeCasos(usuario) },
@@ -441,6 +506,7 @@ export async function enviarCaso(casoId: string): Promise<{ error?: string }> {
       esBorrador: true,
       indicacion: true,
       entregaRapida: true,
+      creadoPorLaboratorio: true,
       unidades: { select: { id: true, rol: true } },
       archivos: { select: { tipo: true, estado: true } },
     },
@@ -449,9 +515,10 @@ export async function enviarCaso(casoId: string): Promise<{ error?: string }> {
   if (!caso) return { error: "No encuentro ese caso." };
   if (!caso.esBorrador) return { error: "Este caso ya está en el laboratorio." };
 
+  const permiteOmitirArchivos = delLaboratorio && omitirArchivos;
   // La misma lista que ve la pantalla. Imposible saltarla desde la API.
-  if (!sePuedeEnviar(caso)) {
-    const falta = loQueFalta(caso)
+  if (!sePuedeEnviar(caso, { omitirArchivos: permiteOmitirArchivos })) {
+    const falta = loQueFalta(caso, { omitirArchivos: permiteOmitirArchivos })
       .map((punto) => punto.titulo.toLowerCase())
       .join(", ");
     return { error: `Todavía me falta ${falta}.` };
@@ -476,18 +543,37 @@ export async function enviarCaso(casoId: string): Promise<{ error?: string }> {
         };
       }
 
+      const ahora = new Date();
+      const esCasoLab = delLaboratorio || caso.creadoPorLaboratorio;
       await bd.caso.update({
         where: { id: caso.id },
-        data: { esBorrador: false, enviadoEn: new Date(), etapa: "RECIBIDO" },
+        data: {
+          esBorrador: false,
+          enviadoEn: ahora,
+          etapa: esCasoLab ? "ACEPTADO" : "RECIBIDO",
+          ...(esCasoLab
+            ? {
+                aceptadoEn: ahora,
+                fechaEntregaComprometida: calcularFechaDeEntrega(
+                  caso.indicacion,
+                  ahora,
+                ),
+                creadoPorLaboratorio: true,
+              }
+            : {}),
+        },
       });
 
       await registrarEvento(bd, {
         tipo: "CASO_ENVIADO",
-        resumen: `${usuario.nombreCompleto} envió el caso ${caso.folio} al laboratorio, con ${caso.unidades.length} unidades${cotizacion.cotizacion.entregaRapida ? " y entrega rápida" : ""
-          }.`,
+        resumen: esCasoLab
+          ? `${usuario.nombreCompleto} registró el caso ${caso.folio} directamente en Aceptado, con ${caso.unidades.length} unidades.`
+          : `${usuario.nombreCompleto} envió el caso ${caso.folio} al laboratorio, con ${caso.unidades.length} unidades${
+              cotizacion.cotizacion.entregaRapida ? " y entrega rápida" : ""
+            }.`,
         casoId: caso.id,
         usuarioId: usuario.id,
-        etapaNueva: "RECIBIDO",
+        etapaNueva: esCasoLab ? "ACEPTADO" : "RECIBIDO",
         datos: {
           ticketPendiente: true,
           entregaRapida: cotizacion.cotizacion.entregaRapida,

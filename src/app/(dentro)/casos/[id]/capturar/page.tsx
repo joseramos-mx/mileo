@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { prisma } from "@/lib/prisma";
-import { exigirUsuario, filtroDeCasos } from "@/lib/autorizacion";
+import { exigirUsuario, esDelLaboratorio, filtroDeCasos } from "@/lib/autorizacion";
 import { PasosDelCaso, pasosDelAlta } from "@/componentes/PasosDelCaso";
 import { BotonEnlace } from "@/componentes/Boton";
 import { desdeLaBase } from "@/lib/tramos";
@@ -83,6 +83,7 @@ export default async function PaginaDeCaptura({
         catalogoDeCotizacion={catalogoDeCotizacion}
         entregaRapidaInicial={caso.entregaRapida}
         tutorialVisto={usuario.tutorialVisto}
+        delLaboratorio={esDelLaboratorio(usuario)}
       />
     </div>
   );

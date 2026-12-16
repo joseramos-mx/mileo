@@ -18,13 +18,21 @@ export function ListaDeAdmision({
   casoId,
   puntos,
   listo,
+  delLaboratorio = false,
 }: {
   casoId: string;
   puntos: EstadoDeAdmision[];
   listo: boolean;
+  delLaboratorio?: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [sinTodosLosArchivos, setSinTodosLosArchivos] = useState(false);
   const [enviando, empezar] = useTransition();
+
+  const trabajoListo =
+    puntos.find((p) => p.clave === "tipo-de-trabajo")?.cumplido ?? false;
+  const puedeEnviarAhora =
+    listo || (delLaboratorio && sinTodosLosArchivos && trabajoListo);
 
   return (
     <section
@@ -61,6 +69,13 @@ export function ListaDeAdmision({
             <div>
               <p className="text-cuerpo text-primario">
                 {punto.titulo}
+                {delLaboratorio &&
+                punto.clave !== "tipo-de-trabajo" &&
+                !punto.cumplido ? (
+                  <span className="ml-1.5 text-minimo text-secundario">
+                    (opcional)
+                  </span>
+                ) : null}
                 <span className="sr-only">
                   {punto.cumplido ? ": listo" : ": falta"}
                 </span>
@@ -72,6 +87,24 @@ export function ListaDeAdmision({
           </li>
         ))}
       </ul>
+
+      {delLaboratorio ? (
+        <label className="flex cursor-pointer items-start gap-2.5 rounded-control border border-borde bg-superficie-suave p-3">
+          <input
+            type="checkbox"
+            checked={sinTodosLosArchivos}
+            onChange={(e) => setSinTodosLosArchivos(e.target.checked)}
+            className="mt-0.5 size-4 shrink-0 accent-[var(--rol-accion)]"
+          />
+          <span className="text-menor text-primario">
+            No se cuenta con todos los archivos
+            <span className="block text-minimo text-secundario">
+              Permite registrar el caso directamente en Aceptado aunque falten
+              escaneos o fotos.
+            </span>
+          </span>
+        </label>
+      ) : null}
 
       <p
         role="alert"
@@ -91,19 +124,28 @@ export function ListaDeAdmision({
           tono="principal"
           tamano="grande"
           ancho="completo"
-          disabled={!listo || enviando}
+          disabled={!puedeEnviarAhora || enviando}
           onClick={() =>
             empezar(async () => {
-              const resultado = await ejecutar(() => enviarCaso(casoId));
+              const resultado = await ejecutar(() =>
+                enviarCaso(
+                  casoId,
+                  delLaboratorio && sinTodosLosArchivos,
+                ),
+              );
               if (resultado?.error) setError(resultado.error);
             })
           }
         >
-          {enviando ? "Mandando…" : "Mandar el caso al laboratorio"}
+          {enviando
+            ? "Guardando…"
+            : delLaboratorio
+              ? "Registrar caso"
+              : "Mandar el caso al laboratorio"}
         </Boton>
       </div>
 
-      {!listo ? (
+      {!puedeEnviarAhora ? (
         <p className="text-center text-minimo text-secundario">
           En cuanto complete la lista se activa el botón.
         </p>

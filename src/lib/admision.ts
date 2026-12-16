@@ -16,6 +16,11 @@ export type EstadoDeAdmision = {
   titulo: string;
   queHacer: string;
   cumplido: boolean;
+  opcional?: boolean;
+};
+
+export type OpcionesDeAdmision = {
+  omitirArchivos?: boolean;
 };
 
 export type CasoParaAdmision = {
@@ -31,8 +36,12 @@ function tieneArchivoCompleto(caso: CasoParaAdmision, tipo: string): boolean {
   return caso.archivos.some((a) => a.tipo === tipo && a.estado === "COMPLETO");
 }
 
-export function revisarAdmision(caso: CasoParaAdmision): EstadoDeAdmision[] {
+export function revisarAdmision(
+  caso: CasoParaAdmision,
+  opciones: OpcionesDeAdmision = {},
+): EstadoDeAdmision[] {
   const piezas = caso.unidades.filter((u) => seFabrica(u.rol));
+  const omitirArchivos = Boolean(opciones.omitirArchivos);
   const puntos: EstadoDeAdmision[] = [
     {
       clave: "tipo-de-trabajo",
@@ -46,24 +55,28 @@ export function revisarAdmision(caso: CasoParaAdmision): EstadoDeAdmision[] {
       titulo: "Escaneo de la preparación",
       queHacer: "Suba el escaneo de la preparación en el primer apartado.",
       cumplido: tieneArchivoCompleto(caso, "ESCANEO_PREPARACION"),
+      opcional: omitirArchivos,
     },
     {
       clave: "ESCANEO_ANTAGONISTA",
       titulo: "Escaneo del antagonista",
       queHacer: "Suba el escaneo del antagonista.",
       cumplido: tieneArchivoCompleto(caso, "ESCANEO_ANTAGONISTA"),
+      opcional: omitirArchivos,
     },
     {
       clave: "REGISTRO_MORDIDA",
       titulo: "Registro de mordida",
       queHacer: "Suba el archivo del registro de mordida.",
       cumplido: tieneArchivoCompleto(caso, "REGISTRO_MORDIDA"),
+      opcional: omitirArchivos,
     },
     {
       clave: "FOTO_COLOR",
       titulo: "Foto del color",
       queHacer: "Suba la foto del color del paciente.",
       cumplido: tieneArchivoCompleto(caso, "FOTO_COLOR"),
+      opcional: omitirArchivos,
     },
   ];
 
@@ -74,16 +87,25 @@ export function revisarAdmision(caso: CasoParaAdmision): EstadoDeAdmision[] {
       queHacer:
         "Suba el archivo sobre implantes digitales (scanbody o referencia del implante).",
       cumplido: tieneArchivoCompleto(caso, "OTRO"),
+      opcional: omitirArchivos,
     });
   }
 
   return puntos;
 }
 
-export function loQueFalta(caso: CasoParaAdmision) {
-  return revisarAdmision(caso).filter((punto) => !punto.cumplido);
+export function loQueFalta(
+  caso: CasoParaAdmision,
+  opciones: OpcionesDeAdmision = {},
+) {
+  return revisarAdmision(caso, opciones).filter(
+    (punto) => !punto.cumplido && !punto.opcional,
+  );
 }
 
-export function sePuedeEnviar(caso: CasoParaAdmision) {
-  return loQueFalta(caso).length === 0;
+export function sePuedeEnviar(
+  caso: CasoParaAdmision,
+  opciones: OpcionesDeAdmision = {},
+) {
+  return loQueFalta(caso, opciones).length === 0;
 }

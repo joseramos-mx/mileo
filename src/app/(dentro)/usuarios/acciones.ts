@@ -85,12 +85,19 @@ export async function crearUsuario(
         .trim()
         .toLowerCase();
     const rol = String(datos.get("rol") ?? "") as Rol;
-    const clinicaId =
+    let clinicaId =
         rol === "CLINICA" ? String(datos.get("clinicaId") ?? "") || null : null;
 
     if (!nombreCompleto) return { error: "Escriba el nombre completo." };
     if (!CORREO_VALIDO.test(correo)) return { error: "El correo no es válido." };
     if (!ROLES_EN_ORDEN.includes(rol)) return { error: "Elija un rol." };
+
+    if (rol === "PUNTO_VENTA" && !clinicaId) {
+        const nuevaClinica = await prisma.clinica.create({
+            data: { nombre: `Punto de venta · ${nombreCompleto}` },
+        });
+        clinicaId = nuevaClinica.id;
+    }
 
     const existente = await prisma.usuario.findUnique({ where: { correo } });
     if (existente) return { error: "Ya existe un usuario con ese correo." };

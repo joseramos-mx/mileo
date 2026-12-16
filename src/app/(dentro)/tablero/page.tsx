@@ -52,6 +52,7 @@ export default async function PaginaDelTablero({
         doctor: { select: { nombreCompleto: true } },
         paciente: { select: { folio: true, iniciales: true } },
         tecnico: { select: { nombreCompleto: true } },
+        creadoPorLaboratorio: true,
         unidades: { select: { diente: true, rol: true, material: true } },
         aprobaciones: { select: { decision: true } },
         controlDeCalidad: { select: { id: true } },
@@ -96,9 +97,9 @@ export default async function PaginaDelTablero({
           tecnico: caso.tecnico?.nombreCompleto ?? null,
           paciente: `${caso.paciente.folio} · ${caso.paciente.iniciales}`,
           resumenDeUnidades: resumirUnidades(caso.unidades),
-          tieneAprobacion: caso.aprobaciones.some(
-            (a) => a.decision === "APROBADO",
-          ),
+          tieneAprobacion:
+            caso.creadoPorLaboratorio ||
+            caso.aprobaciones.some((a) => a.decision === "APROBADO"),
           tieneCalidad: caso.controlDeCalidad !== null,
         }))}
       />

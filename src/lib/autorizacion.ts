@@ -16,7 +16,7 @@ export const VERSION_AVISO_PRIVACIDAD = "2026-01";
 
 export const ROLES_DEL_LABORATORIO: Rol[] = ["ADMIN", "LABORATORIO"];
 
-export const ROLES_DE_LA_CLINICA: Rol[] = ["CLINICA"];
+export const ROLES_DE_LA_CLINICA: Rol[] = ["CLINICA", "PUNTO_VENTA"];
 
 export function esDelLaboratorio(usuario: UsuarioEnSesion) {
   return ROLES_DEL_LABORATORIO.includes(usuario.rol);
@@ -26,18 +26,26 @@ export function esDeLaClinica(usuario: UsuarioEnSesion) {
   return ROLES_DE_LA_CLINICA.includes(usuario.rol);
 }
 
+export function esPuntoDeVenta(usuario: UsuarioEnSesion) {
+  return usuario.rol === "PUNTO_VENTA";
+}
+
 export function esAdmin(usuario: UsuarioEnSesion) {
   return usuario.rol === "ADMIN";
 }
 
-/** La clínica aprueba los diseños de sus casos (O-1). */
+/** La clínica y punto de venta aprueban los diseños de sus casos (O-1). */
 export function puedeAprobarDisenos(usuario: UsuarioEnSesion) {
-  return usuario.rol === "CLINICA";
+  return usuario.rol === "CLINICA" || usuario.rol === "PUNTO_VENTA";
 }
 
-/** Clínica y administración ven facturación (O-1). */
+/** Clínica, punto de venta y administración ven facturación (O-1). */
 export function puedeVerFacturacion(usuario: UsuarioEnSesion) {
-  return usuario.rol === "CLINICA" || usuario.rol === "ADMIN";
+  return (
+    usuario.rol === "CLINICA" ||
+    usuario.rol === "PUNTO_VENTA" ||
+    usuario.rol === "ADMIN"
+  );
 }
 
 /** Administración invita a cualquier rol; una clínica puede invitar a colegas de su clínica. */
@@ -48,7 +56,7 @@ export function puedeInvitar(usuario: UsuarioEnSesion) {
 /** A qué roles puede invitar cada quien. No existe registro abierto. */
 export function rolesQuePuedeInvitar(usuario: UsuarioEnSesion): Rol[] {
   if (usuario.rol === "ADMIN") {
-    return ["ADMIN", "LABORATORIO", "CLINICA"];
+    return ["ADMIN", "LABORATORIO", "CLINICA", "PUNTO_VENTA"];
   }
   if (usuario.rol === "CLINICA") return ["CLINICA"];
   return [];
@@ -96,10 +104,17 @@ export async function exigirAdmin(): Promise<UsuarioEnSesion> {
 
 /**
  * El filtro con el que un usuario puede ver casos.
- * Una clínica nunca ve casos de otra; el laboratorio y administración los ven todos.
+ * Una clínica nunca ve casos de otra; punto de venta ve solo los casos que
+ * creó para sus doctores asociados; el laboratorio y administración los ven todos.
  */
 export function filtroDeCasos(usuario: UsuarioEnSesion) {
   if (esDelLaboratorio(usuario)) return {};
+  if (usuario.rol === "PUNTO_VENTA") {
+    return {
+      creadoPorId: usuario.id,
+      doctorPuntoVentaId: { not: null },
+    };
+  }
   if (usuario.clinicaId) return { clinicaId: usuario.clinicaId };
   return { doctorId: usuario.id };
 }

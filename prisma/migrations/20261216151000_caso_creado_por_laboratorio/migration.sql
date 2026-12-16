@@ -1,0 +1,1 @@
+ALTER TABLE "Caso" ADD COLUMN IF NOT EXISTS "creadoPorLaboratorio" BOOLEAN NOT NULL DEFAULT false;

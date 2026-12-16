@@ -3,7 +3,11 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
 import { prisma } from "@/lib/prisma";
-import { exigirUsuario, filtroDeCasos } from "@/lib/autorizacion";
+import {
+  exigirUsuario,
+  esDelLaboratorio,
+  filtroDeCasos,
+} from "@/lib/autorizacion";
 import {
   llevaSobreImplante,
   revisarAdmision,
@@ -46,6 +50,7 @@ export default async function PaginaDeArchivos({
   if (!caso) notFound();
   if (!caso.esBorrador) redirect(`/casos/${caso.id}`);
 
+  const delLaboratorio = esDelLaboratorio(usuario);
   const admision = revisarAdmision(caso);
   const listo = sePuedeEnviar(caso);
   const esSobreImplante = llevaSobreImplante(caso.unidades);
@@ -86,6 +91,7 @@ export default async function PaginaDeArchivos({
         <ArchivosDelCaso
           casoId={caso.id}
           esSobreImplante={esSobreImplante}
+          delLaboratorio={delLaboratorio}
           archivos={caso.archivos.map((a) => ({
             id: a.id,
             nombre: a.nombre,
@@ -95,7 +101,12 @@ export default async function PaginaDeArchivos({
           }))}
         />
 
-        <ListaDeAdmision casoId={caso.id} puntos={admision} listo={listo} />
+        <ListaDeAdmision
+          casoId={caso.id}
+          puntos={admision}
+          listo={listo}
+          delLaboratorio={delLaboratorio}
+        />
       </div>
     </div>
   );

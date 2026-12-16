@@ -45,7 +45,7 @@ export async function guardarAvisos(
 
 const esquemaInvitacion = z.object({
   correo: z.string().trim().toLowerCase().email("Escriba un correo válido."),
-  rol: z.enum(["ADMIN", "LABORATORIO", "CLINICA"]),
+  rol: z.enum(["ADMIN", "LABORATORIO", "CLINICA", "PUNTO_VENTA"]),
   clinicaId: z.string().trim().optional(),
   nombreClinica: z.string().trim().max(120).optional(),
 });

@@ -196,11 +196,9 @@ export function ListaDeCasos({
             </label>
           ) : null}
 
-          {!delLaboratorio ? (
-            <BotonEnlace href="/casos/nuevo" tono="principal">
-              Crear caso
-            </BotonEnlace>
-          ) : null}
+          <BotonEnlace href="/casos/nuevo" tono="principal">
+            Crear caso
+          </BotonEnlace>
         </div>
       </header>
 

@@ -5,6 +5,7 @@ import {
   exigirUsuario,
   esDelLaboratorio,
   esDeLaClinica,
+  esPuntoDeVenta,
   esAdmin,
 } from "@/lib/autorizacion";
 import { Marca } from "@/componentes/Marca";
@@ -115,7 +116,11 @@ export default async function DisposicionDentro({
               diseño entregado. */}
           <div className="flex w-full flex-col gap-4">
             <div className="hidden lg:block">
-              <BarraSuperior meta={meta} puedeCrearCasos={!delLaboratorio} />
+              <BarraSuperior
+                meta={meta}
+                puedeCrearCasos
+                esPuntoVenta={esPuntoDeVenta(usuario)}
+              />
             </div>
             {children}
           </div>

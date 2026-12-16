@@ -17,7 +17,7 @@ volver a correr con `npm run auditar`.
 | Ambientes separados | `mileo_dev` y `mileo_prod`: base, almacén de archivos y secreto de sesión distintos, elegidos con `MILEO_AMBIENTE` |
 | Un caso con varias unidades | `Caso` → `Unidad` con diente, tipo y material |
 | Bitácora inmutable con usuario y fecha | La base **rechaza** UPDATE, DELETE y TRUNCATE sobre `EventoBitacora`, y el rol de la aplicación ni siquiera tiene esos permisos. Cada evento se encadena por hash con el anterior |
-| Respaldo diario con restauración probada | `npm run respaldo` / `npm run restaurar`, con manifiesto de sha256 |
+| Respaldo diario con restauración probada | `npm run respaldo` / `npm run restaurar`, con manifiesto de sha256 | 
 
 **La prueba:** se borró la base entera y todos los archivos, y se restauró: 183
 registros en 9 tablas, 40 archivos con el mismo sha256 y la cadena de hash

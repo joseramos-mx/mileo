@@ -61,10 +61,12 @@ const APARTADO_IMPLANTES_DIGITALES: ApartadoDeArchivo = {
 export function ArchivosDelCaso({
   casoId,
   esSobreImplante,
+  delLaboratorio = false,
   archivos,
 }: {
   casoId: string;
   esSobreImplante: boolean;
+  delLaboratorio?: boolean;
   archivos: ArchivoEnPantalla[];
 }) {
   const router = useRouter();
@@ -79,9 +81,10 @@ export function ArchivosDelCaso({
           Sus archivos
         </h2>
         <p className="mt-1 text-menor text-secundario">
-          Todos los archivos de esta pantalla son obligatorios para mandar el
-          caso. Recibo STL, PLY, OBJ, DICOM y ZIP (e imágenes para la foto del
-          color).{" "}
+          {delLaboratorio
+            ? "Como está creando este caso desde el laboratorio, los archivos son opcionales: puede subir solo los disponibles o continuar sin archivos. "
+            : "Todos los archivos de esta pantalla son obligatorios para mandar el caso. "}
+          Recibo STL, PLY, OBJ, DICOM y ZIP (e imágenes para la foto del color).{" "}
           <Link
             href="/ayuda/guias-de-exportacion"
             className="text-enlace underline underline-offset-4"
