@@ -1,13 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
-import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
+import { PlusIcon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utilidades";
 
 /**
- * La barra de arriba del inicio: la meta del mes, la búsqueda y crear caso.
+ * La barra de arriba del inicio: la meta del mes y crear caso.
  *
  * La meta es una sola barra: la parte llena es lo que va del mes y el número de
  * la derecha lo dice también con cifras, porque el color nunca puede ser el
@@ -20,43 +18,14 @@ export function BarraSuperior({
   meta: { hechos: number; objetivo: number } | null;
   puedeCrearCasos: boolean;
 }) {
-  const router = useRouter();
-  const consulta = useSearchParams();
-  const [texto, setTexto] = useState(consulta.get("buscar") ?? "");
-
-  function buscar(evento: React.FormEvent) {
-    evento.preventDefault();
-    const limpio = texto.trim();
-    router.push(limpio ? `/casos?buscar=${encodeURIComponent(limpio)}` : "/casos");
-  }
+  if (!meta && !puedeCrearCasos) return null;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       {meta ? <BarraDeMeta {...meta} /> : <span />}
 
-      <div className="flex flex-1 items-center justify-end gap-3">
-        <form onSubmit={buscar} className="w-full max-w-xs" role="search">
-          <label className="relative flex items-center">
-            <span className="sr-only">Buscar un caso o un paciente</span>
-            <MagnifyingGlass
-              aria-hidden="true"
-              size={16}
-              className="pointer-events-none absolute left-3 text-secundario"
-            />
-            <input
-              type="search"
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-              placeholder="Buscar"
-              className={cn(
-                "vidrio area-tactil w-full rounded-tarjeta border-0 outline-none focus-visible:ring-2 focus-visible:ring-foco",
-                "pl-9 pr-3 text-cuerpo text-primario placeholder:text-secundario",
-              )}
-            />
-          </label>
-        </form>
-
-        {puedeCrearCasos ? (
+      {puedeCrearCasos ? (
+        <div className="flex flex-1 items-center justify-end gap-3">
           <Link
             href="/casos/nuevo"
             className={cn(
@@ -65,11 +34,11 @@ export function BarraSuperior({
               "transition-colors duration-150 hover:bg-accion-encima",
             )}
           >
-            <Plus aria-hidden="true" size={16} weight="bold" />
+            <PlusIcon aria-hidden="true" size={16} weight="bold" />
             Nuevo caso
           </Link>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
     </div>
   );
 }

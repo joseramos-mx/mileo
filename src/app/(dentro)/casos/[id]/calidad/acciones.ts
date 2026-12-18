@@ -34,6 +34,10 @@ const esquema = z.object({
   /** Correo de dirección, si hay que saltarse la separación de funciones. */
   autorizaCorreo: z.string().trim().toLowerCase().max(120),
   motivo: z.string().trim().max(500),
+  materialUsado: z.string().trim().max(160).optional().default(""),
+  disco: z.string().trim().max(160).optional().default(""),
+  maquina: z.string().trim().max(160).optional().default(""),
+  comoSeRealizo: z.string().trim().max(800).optional().default(""),
 });
 
 export type DatosDeCalidad = z.infer<typeof esquema>;
@@ -60,7 +64,28 @@ export async function cerrarControlDeCalidad(
   const leido = esquema.safeParse(entrada);
   if (!leido.success) return { error: "Revise los datos del envío." };
 
-  const { casoId, kit, numeroDeGuia, enlaceDeRastreo } = leido.data;
+  const {
+    casoId,
+    kit,
+    numeroDeGuia,
+    enlaceDeRastreo,
+    materialUsado,
+    disco,
+    maquina,
+    comoSeRealizo,
+  } = leido.data;
+
+  const tieneInfoFabricacion = Boolean(
+    materialUsado || disco || maquina || comoSeRealizo,
+  );
+  const infoFabricacion = tieneInfoFabricacion
+    ? {
+        material: materialUsado || null,
+        disco: disco || null,
+        maquina: maquina || null,
+        comoSeRealizo: comoSeRealizo || null,
+      }
+    : null;
 
   if (enlaceDeRastreo && !/^https?:\/\//i.test(enlaceDeRastreo)) {
     return {
@@ -145,7 +170,12 @@ export async function cerrarControlDeCalidad(
 
     await bd.caso.update({
       where: { id: caso.id },
-      data: { etapa: "LISTO_Y_EN_CAMINO", enRiesgo: false, motivoRiesgo: null },
+      data: {
+        etapa: "LISTO_Y_EN_CAMINO",
+        enRiesgo: false,
+        motivoRiesgo: null,
+        ...(infoFabricacion ? { infoFabricacion } : {}),
+      },
     });
 
     await registrarEvento(bd, {
@@ -161,6 +191,7 @@ export async function cerrarControlDeCalidad(
         kit: nombresDelKit,
         numeroDeGuia: numeroDeGuia || null,
         autorizadoPorId,
+        ...(infoFabricacion ? { infoFabricacion } : {}),
       },
     });
 

@@ -216,6 +216,19 @@ export default async function PaginaDeCaso({
   const costosEnvio = await obtenerCostosEnvio();
   const totalCentavos =
     caso.montoTotalCentavos ?? extraerTotalDeCotizacion(caso.cotizacion);
+  const infoFabricacion = caso.infoFabricacion as {
+    material?: string | null;
+    disco?: string | null;
+    maquina?: string | null;
+    comoSeRealizo?: string | null;
+  } | null;
+  const tieneInfoFabricacion = Boolean(
+    infoFabricacion &&
+      (infoFabricacion.material ||
+        infoFabricacion.disco ||
+        infoFabricacion.maquina ||
+        infoFabricacion.comoSeRealizo),
+  );
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 pb-8">
@@ -286,6 +299,49 @@ export default async function PaginaDeCaso({
             </p>
           ) : null}
         </div>
+
+        {delLaboratorio && tieneInfoFabricacion && infoFabricacion ? (
+          <section
+            aria-label="Información de fabricación"
+            className="rounded-tarjeta border border-borde bg-superficie p-4"
+          >
+            <p className="text-minimo font-medium text-secundario">
+              Cómo y con qué se realizó (laboratorio)
+            </p>
+            <dl className="mt-2 grid gap-2 text-menor sm:grid-cols-3">
+              {infoFabricacion.material ? (
+                <div>
+                  <dt className="text-minimo text-secundario">Material</dt>
+                  <dd className="font-medium text-primario">
+                    {infoFabricacion.material}
+                  </dd>
+                </div>
+              ) : null}
+              {infoFabricacion.disco ? (
+                <div>
+                  <dt className="text-minimo text-secundario">Disco / bloque</dt>
+                  <dd className="font-medium text-primario">
+                    {infoFabricacion.disco}
+                  </dd>
+                </div>
+              ) : null}
+              {infoFabricacion.maquina ? (
+                <div>
+                  <dt className="text-minimo text-secundario">Máquina</dt>
+                  <dd className="font-medium text-primario">
+                    {infoFabricacion.maquina}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+            {infoFabricacion.comoSeRealizo ? (
+              <p className="mt-2 text-menor text-primario">
+                <span className="text-secundario">Proceso: </span>
+                {infoFabricacion.comoSeRealizo}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
       </header>
 
       {/* Evaluación inicial, cotización, anticipo 50% y liquidación (Stripe). */}

@@ -340,6 +340,9 @@ model Caso {
   motivoCierre          String?
   requiereCorreccion    Boolean         @default(false)
 
+  /// Cómo y con qué se fabricó la pieza (material, disco, máquina, notas) al cerrar calidad.
+  infoFabricacion       Json?
+
   /// Aceptación de condiciones y políticas de servicio al mandar el caso.
   politicasAceptadas         Boolean   @default(false)
   politicasAceptadasEn       DateTime?
