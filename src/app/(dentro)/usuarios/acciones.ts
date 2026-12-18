@@ -189,8 +189,40 @@ export async function cambiarRol(
     if (id === admin.id) return { error: "No puede cambiar su propio rol." };
     if (!ROLES_EN_ORDEN.includes(rol)) return { error: "Rol no válido." };
 
-    await prisma.usuario.update({ where: { id }, data: { rol } });
+    await prisma.usuario.update({
+        where: { id },
+        data: {
+            rol,
+            ...(rol !== "CLINICA" ? { tieneEscaner: false } : {}),
+        },
+    });
     revalidatePath("/usuarios");
+    revalidatePath("/", "layout");
+    return {};
+}
+
+export async function cambiarTieneEscaner(
+    id: string,
+    tieneEscaner: boolean,
+): Promise<{ error?: string }> {
+    await exigirAdmin();
+
+    const usuario = await prisma.usuario.findUnique({
+        where: { id },
+        select: { id: true, rol: true },
+    });
+    if (!usuario) return { error: "No encontramos a ese usuario." };
+    if (usuario.rol !== "CLINICA" && tieneEscaner) {
+        return { error: "Solo los usuarios de clínica pueden tener escáner." };
+    }
+
+    await prisma.usuario.update({
+        where: { id },
+        data: { tieneEscaner },
+    });
+
+    revalidatePath("/usuarios");
+    revalidatePath("/", "layout");
     return {};
 }
 

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utilidades";
  * tamaño según dónde esté; lo que cambia es cuántas caben.
  */
 export const REJILLA_DE_CASOS =
-  "grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(0,23.75rem))]";
+  "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4";
 
 export function RejillaDeCasos({
   children,

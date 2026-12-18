@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus, UserPlus } from "@phosphor-icons/react";
+import { PlusIcon, UserPlusIcon } from "@phosphor-icons/react";
 import { ModalAgregarDoctor } from "@/componentes/ModalAgregarDoctor";
 import { cn } from "@/lib/utilidades";
 
@@ -50,7 +50,7 @@ export function BarraSuperior({
                 "transition-colors duration-150",
               )}
             >
-              <UserPlus aria-hidden="true" size={16} weight="bold" />
+              <UserPlusIcon aria-hidden="true" size={16} weight="bold" />
               Agregar doctor
             </button>
           ) : null}
@@ -65,7 +65,7 @@ export function BarraSuperior({
                 "transition-colors duration-150 hover:bg-accion-encima",
               )}
             >
-              <Plus aria-hidden="true" size={16} weight="bold" />
+              <PlusIcon aria-hidden="true" size={16} weight="bold" />
               Nuevo caso
             </Link>
           ) : null}

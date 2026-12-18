@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowRightIcon } from "@phosphor-icons/react";
 import { CampoDeTexto } from "@/componentes/Campo";
 import { Boton } from "@/componentes/Boton";
 import { fechaConHora } from "@/lib/fechas";
@@ -172,7 +172,7 @@ export function Chat({
           title="Mandar mensaje"
           onClick={mandar}
         >
-          <ArrowRight aria-hidden="true" size={20} />
+          <ArrowRightIcon aria-hidden="true" size={20} />
         </Boton>
       </div>
     </section>

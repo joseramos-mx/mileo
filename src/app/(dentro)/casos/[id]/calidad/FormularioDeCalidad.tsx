@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle, Circle } from "@phosphor-icons/react";
+import { CheckCircleIcon, CircleIcon } from "@phosphor-icons/react";
 import type { Indicacion } from "@/generated/prisma/enums";
 import { Boton } from "@/componentes/Boton";
 import { Campo, CampoDeTexto } from "@/componentes/Campo";
@@ -192,14 +192,14 @@ export function FormularioDeCalidad({
           {puntos.map((punto) => (
             <li key={punto.clave} className="flex items-start gap-2.5">
               {punto.cumplido ? (
-                <CheckCircle
+                <CheckCircleIcon
                   aria-hidden="true"
                   size={20}
                   weight="fill"
                   className="mt-0.5 shrink-0 text-terminado"
                 />
               ) : (
-                <Circle
+                <CircleIcon
                   aria-hidden="true"
                   size={20}
                   className="mt-0.5 shrink-0 text-secundario"

@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Folders,
-  Gear,
-  GraduationCap,
-  House,
-  Kanban,
-  PencilSimple,
-  Question,
-  Receipt,
-  Target,
-  Tray,
-  Users,
-  Warning,
+  FoldersIcon,
+  GearIcon,
+  GraduationCapIcon,
+  HouseIcon,
+  KanbanIcon,
+  PencilSimpleIcon,
+  QuestionIcon,
+  ReceiptIcon,
+  TargetIcon,
+  TrayIcon,
+  UsersIcon,
+  WarningIcon,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utilidades";
@@ -35,61 +35,64 @@ export type Destino = {
 };
 
 export const DESTINOS_DE_LA_CLINICA: Destino[] = [
-  { href: "/", nombre: "Inicio", icono: House },
-  { href: "/casos", nombre: "Casos", icono: Folders },
-  { href: "/meta", nombre: "Meta", icono: Target },
+  { href: "/", nombre: "Inicio", icono: HouseIcon },
+  { href: "/casos", nombre: "Casos", icono: FoldersIcon },
+  { href: "/meta", nombre: "Meta", icono: TargetIcon },
   {
     href: "/facturacion",
     nombre: "Facturación",
     corto: "Facturas",
-    icono: Receipt,
+    icono: ReceiptIcon,
   },
-  { href: "/aprender", nombre: "Aprender", icono: GraduationCap },
+  { href: "/aprender", nombre: "Aprender", icono: GraduationCapIcon },
   {
     href: "/configuracion",
     nombre: "Configuración",
     corto: "Ajustes",
-    icono: Gear,
+    icono: GearIcon,
   },
 ];
 
+export const DESTINOS_DE_LA_CLINICA_SIN_META: Destino[] =
+  DESTINOS_DE_LA_CLINICA.filter((d) => d.href !== "/meta");
+
 export const DESTINOS_DEL_LABORATORIO: Destino[] = [
-  { href: "/", nombre: "Requiere atención", corto: "Atención", icono: Warning },
-  { href: "/mi-bandeja", nombre: "Mi bandeja", corto: "Bandeja", icono: Tray },
-  { href: "/tablero", nombre: "Tablero", icono: Kanban },
-  { href: "/casos", nombre: "Casos", icono: Folders },
+  { href: "/", nombre: "Requiere atención", corto: "Atención", icono: WarningIcon },
+  { href: "/mi-bandeja", nombre: "Mi bandeja", corto: "Bandeja", icono: TrayIcon },
+  { href: "/tablero", nombre: "Tablero", icono: KanbanIcon },
+  { href: "/casos", nombre: "Casos", icono: FoldersIcon },
   {
     href: "/configuracion",
     nombre: "Configuración",
     corto: "Ajustes",
-    icono: Gear,
+    icono: GearIcon,
   },
 ];
 
 /** Igual que el laboratorio, más la administración de usuarios. */
 export const DESTINOS_DEL_ADMIN: Destino[] = [
-  { href: "/", nombre: "Requiere atención", corto: "Atención", icono: Warning },
-  { href: "/mi-bandeja", nombre: "Mi bandeja", corto: "Bandeja", icono: Tray },
-  { href: "/tablero", nombre: "Tablero", icono: Kanban },
-  { href: "/casos", nombre: "Casos", icono: Folders },
+  { href: "/", nombre: "Requiere atención", corto: "Atención", icono: WarningIcon },
+  { href: "/mi-bandeja", nombre: "Mi bandeja", corto: "Bandeja", icono: TrayIcon },
+  { href: "/tablero", nombre: "Tablero", icono: KanbanIcon },
+  { href: "/casos", nombre: "Casos", icono: FoldersIcon },
   {
     href: "/usuarios",
     nombre: "Configuración de usuarios",
     corto: "Usuarios",
-    icono: Users,
+    icono: UsersIcon,
   },
   {
     href: "/configuracion",
     nombre: "Configuración",
     corto: "Ajustes",
-    icono: Gear,
+    icono: GearIcon,
   },
 ];
 
 /** Los enlaces de apoyo del pie de la barra lateral. */
 export const APOYO: Destino[] = [
-  { href: "/ayuda", nombre: "Comentarios", icono: PencilSimple },
-  { href: "/ayuda", nombre: "Soporte", icono: Question },
+  { href: "/ayuda", nombre: "Comentarios", icono: PencilSimpleIcon },
+  { href: "/ayuda", nombre: "Soporte", icono: QuestionIcon },
 ];
 
 export function estaActivo(ruta: string, href: string) {

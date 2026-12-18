@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr";
 import { prisma } from "@/lib/prisma";
 import {
   exigirUsuario,
@@ -14,14 +14,9 @@ import { MarcoDeImagen } from "@/componentes/MarcoDeImagen";
 import type { ArchivoDeVista3D } from "@/componentes/Visor3D";
 import { resumirUnidades } from "@/lib/casos";
 import {
-  ARCADAS_EN_PALABRAS,
   ETAPAS,
   INDICACIONES,
-  MATERIALES,
   TIPOS_DE_ARCHIVO,
-  ROLES_DE_UNIDAD,
-  nombreDelColor,
-  nombreDelDiente,
 } from "@/lib/vocabulario";
 import { fechaCorta, cuandoFalta, fechaConHora, paraMaquina } from "@/lib/fechas";
 import { enTamano } from "@/lib/formato";
@@ -217,7 +212,7 @@ export default async function PaginaDeCaso({
           role="status"
           className="flex items-start gap-2 rounded-contenedor border border-terminado/40 bg-terminado-fondo p-4 text-cuerpo text-terminado-texto"
         >
-          <CheckCircle
+          <CheckCircleIcon
             aria-hidden="true"
             size={20}
             weight="fill"
@@ -309,62 +304,26 @@ export default async function PaginaDeCaso({
         <h2 id="unidades" className="text-subtitulo font-semibold text-primario">
           Lo que estamos haciendo
         </h2>
-        {delLaboratorio ? (
-          <ResumenInteractivoDeUnidades
-            unidades={caso.unidades.map((u) => ({
-              diente: u.diente,
-              arcada: u.arcada,
-              rol: u.rol,
-              material: u.material,
-              metodo: u.metodo,
-              color: u.color,
-              notas: u.notas,
-              esImplante: u.esImplante,
-              sistemaImplante: u.sistemaImplante,
-              retencion: u.retencion,
-              espesorAlivioMm: u.espesorAlivioMm,
-              grosorMm: u.grosorMm,
-              colorBase: u.colorBase,
-              colorDientes: u.colorDientes,
-              troqueles: u.troqueles,
-              tramoId: u.tramoId,
-            }))}
-          />
-        ) : (
-          <ul className="flex flex-col gap-2">
-            {caso.unidades.map((unidad) => (
-              <li
-                key={unidad.id}
-                className="flex flex-wrap items-baseline justify-between gap-2 rounded-tarjeta border border-borde bg-superficie p-3"
-              >
-                <span className="text-cuerpo font-medium text-primario">
-                  {unidad.diente !== null ? (
-                    <>
-                      Diente {unidad.diente}
-                      <span className="font-normal text-secundario">
-                        {" · "}
-                        {nombreDelDiente(unidad.diente)}
-                      </span>
-                    </>
-                  ) : unidad.arcada ? (
-                    ARCADAS_EN_PALABRAS[unidad.arcada]
-                  ) : (
-                    "Todo el caso"
-                  )}
-                </span>
-                <span className="text-menor text-secundario">
-                  {[
-                    ROLES_DE_UNIDAD[unidad.rol],
-                    unidad.material ? MATERIALES[unidad.material] : null,
-                    unidad.color ? `color ${nombreDelColor(unidad.color)}` : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <ResumenInteractivoDeUnidades
+          unidades={caso.unidades.map((u) => ({
+            diente: u.diente,
+            arcada: u.arcada,
+            rol: u.rol,
+            material: u.material,
+            metodo: u.metodo,
+            color: u.color,
+            notas: u.notas,
+            esImplante: u.esImplante,
+            sistemaImplante: u.sistemaImplante,
+            retencion: u.retencion,
+            espesorAlivioMm: u.espesorAlivioMm,
+            grosorMm: u.grosorMm,
+            colorBase: u.colorBase,
+            colorDientes: u.colorDientes,
+            troqueles: u.troqueles,
+            tramoId: u.tramoId,
+          }))}
+        />
       </section>
 
       {/* La pantalla estrella: aprobación del diseño (O-4) / Vista del diseño. */}

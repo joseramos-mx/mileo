@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { SignOut, ChatCircleDots } from "@phosphor-icons/react/dist/ssr";
+import { SignOutIcon, ChatCircleDotsIcon } from "@phosphor-icons/react/dist/ssr";
 import {
   exigirUsuario,
   esDelLaboratorio,
-  esDeLaClinica,
   esPuntoDeVenta,
   esAdmin,
 } from "@/lib/autorizacion";
@@ -15,6 +14,7 @@ import { BarraLateral, COOKIE_DE_LA_BARRA } from "@/componentes/BarraLateral";
 import {
   NavegacionInferior,
   DESTINOS_DE_LA_CLINICA,
+  DESTINOS_DE_LA_CLINICA_SIN_META,
   DESTINOS_DEL_LABORATORIO,
   DESTINOS_DEL_ADMIN,
 } from "@/componentes/Navegacion";
@@ -35,14 +35,17 @@ export default async function DisposicionDentro({
   const admin = esAdmin(usuario);
   // El admin ya cuenta como laboratorio (ROLES_DEL_LABORATORIO): no manda casos.
   const delLaboratorio = esDelLaboratorio(usuario);
+  const mostrarMeta = usuario.rol === "CLINICA" && usuario.tieneEscaner;
   const destinos = admin
     ? DESTINOS_DEL_ADMIN
     : delLaboratorio
       ? DESTINOS_DEL_LABORATORIO
-      : DESTINOS_DE_LA_CLINICA;
+      : mostrarMeta
+        ? DESTINOS_DE_LA_CLINICA
+        : DESTINOS_DE_LA_CLINICA_SIN_META;
 
   const [meta, galletas] = await Promise.all([
-    esDeLaClinica(usuario) ? metaDelMes(usuario) : Promise.resolve(null),
+    mostrarMeta ? metaDelMes(usuario) : Promise.resolve(null),
     cookies(),
   ]);
   const barraPlegada = galletas.get(COOKIE_DE_LA_BARRA)?.value === "1";
@@ -89,7 +92,7 @@ export default async function DisposicionDentro({
             href="/ayuda"
             className="area-tactil flex items-center justify-center rounded-control text-secundario"
           >
-            <ChatCircleDots aria-hidden="true" size={20} />
+            <ChatCircleDotsIcon aria-hidden="true" size={20} />
             <span className="sr-only">Ayuda y chat</span>
           </Link>
           <form action={salir}>
@@ -97,7 +100,7 @@ export default async function DisposicionDentro({
               type="submit"
               className="area-tactil flex items-center justify-center rounded-control text-secundario"
             >
-              <SignOut aria-hidden="true" size={20} />
+              <SignOutIcon aria-hidden="true" size={20} />
               <span className="sr-only">Salir de Mileo</span>
             </button>
           </form>
@@ -115,13 +118,11 @@ export default async function DisposicionDentro({
           {/* Márgenes mínimos: el contenido casi toca los bordes, como el
               diseño entregado. */}
           <div className="flex w-full flex-col gap-4">
-            <div className="hidden lg:block">
-              <BarraSuperior
-                meta={meta}
-                puedeCrearCasos
-                esPuntoVenta={esPuntoDeVenta(usuario)}
-              />
-            </div>
+            <BarraSuperior
+              meta={meta}
+              puedeCrearCasos
+              esPuntoVenta={esPuntoDeVenta(usuario)}
+            />
             {children}
           </div>
         </main>

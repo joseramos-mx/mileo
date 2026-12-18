@@ -27,6 +27,8 @@ export type UsuarioEnSesion = {
   debeCambiarContrasena: boolean;
   /** Si el usuario ya vio o cerró el tutorial de inicio. */
   tutorialVisto: boolean;
+  /** Si el doctor cuenta con escáner asignado (activa tarjeta y meta mensual). */
+  tieneEscaner: boolean;
 };
 
 export async function cerrarSesion() {
@@ -80,6 +82,7 @@ export const usuarioActual = cache(
       catalogoCompleto: usuario.catalogoCompleto,
       debeCambiarContrasena: usuario.debeCambiarContrasena,
       tutorialVisto: usuario.tutorialVisto,
+      tieneEscaner: usuario.tieneEscaner,
     };
   },
 );

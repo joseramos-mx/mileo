@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr";
 import { prisma } from "@/lib/prisma";
 import {
   exigirUsuario,
@@ -62,7 +62,7 @@ export default async function PaginaDeArchivos({
           href={`/casos/${caso.id}/capturar`}
           className="inline-flex w-fit items-center gap-1.5 text-menor text-enlace underline underline-offset-4"
         >
-          <ArrowLeft aria-hidden="true" size={14} />
+          <ArrowLeftIcon aria-hidden="true" size={14} />
           Regresar al trabajo
         </Link>
 

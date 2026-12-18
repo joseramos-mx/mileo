@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { UserPlus } from "@phosphor-icons/react";
+import { UserPlusIcon } from "@phosphor-icons/react";
 import { Campo, CampoDeSeleccion } from "@/componentes/Campo";
 import { Boton } from "@/componentes/Boton";
 import { ModalAgregarDoctor } from "@/componentes/ModalAgregarDoctor";
@@ -80,7 +80,7 @@ export function FormularioDeCaso({
               onClick={() => setModalAbierto(true)}
               className="self-start"
             >
-              <UserPlus aria-hidden="true" size={16} />
+              <UserPlusIcon aria-hidden="true" size={16} />
               Agregar nuevo doctor
             </Boton>
           </fieldset>

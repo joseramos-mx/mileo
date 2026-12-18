@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle, Circle } from "@phosphor-icons/react";
+import { CheckCircleIcon, CircleIcon } from "@phosphor-icons/react";
 import { Boton } from "@/componentes/Boton";
 import type { EstadoDeAdmision } from "@/lib/admision";
 import { enviarCaso } from "../../acciones";
@@ -53,14 +53,14 @@ export function ListaDeAdmision({
         {puntos.map((punto) => (
           <li key={punto.clave} className="flex items-start gap-2.5">
             {punto.cumplido ? (
-              <CheckCircle
+              <CheckCircleIcon
                 aria-hidden="true"
                 size={20}
                 weight="fill"
                 className="mt-0.5 shrink-0 text-terminado"
               />
             ) : (
-              <Circle
+              <CircleIcon
                 aria-hidden="true"
                 size={20}
                 className="mt-0.5 shrink-0 text-secundario"
@@ -70,8 +70,8 @@ export function ListaDeAdmision({
               <p className="text-cuerpo text-primario">
                 {punto.titulo}
                 {delLaboratorio &&
-                punto.clave !== "tipo-de-trabajo" &&
-                !punto.cumplido ? (
+                  punto.clave !== "tipo-de-trabajo" &&
+                  !punto.cumplido ? (
                   <span className="ml-1.5 text-minimo text-secundario">
                     (opcional)
                   </span>

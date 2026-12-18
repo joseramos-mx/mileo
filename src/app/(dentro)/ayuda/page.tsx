@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChatCircleDots, WhatsappLogo, Envelope } from "@phosphor-icons/react/dist/ssr";
+import { ChatCircleDotsIcon, WhatsappLogoIcon, EnvelopeIcon } from "@phosphor-icons/react/dist/ssr";
 import { exigirUsuario } from "@/lib/autorizacion";
 
 export const metadata: Metadata = { title: "Ayuda · Mileo" };
@@ -29,7 +29,7 @@ export default async function PaginaDeAyuda() {
             href="https://wa.me/526181234567"
             className="flex items-center gap-3 rounded-tarjeta border border-borde bg-superficie p-4 hover:bg-superficie-suave"
           >
-            <WhatsappLogo aria-hidden="true" size={22} className="text-secundario" />
+            <WhatsappLogoIcon aria-hidden="true" size={22} className="text-secundario" />
             <span>
               <span className="block text-cuerpo font-medium text-primario">
                 WhatsApp
@@ -45,7 +45,7 @@ export default async function PaginaDeAyuda() {
             href="mailto:soporte@rmszahn.mx"
             className="flex items-center gap-3 rounded-tarjeta border border-borde bg-superficie p-4 hover:bg-superficie-suave"
           >
-            <Envelope aria-hidden="true" size={22} className="text-secundario" />
+            <EnvelopeIcon aria-hidden="true" size={22} className="text-secundario" />
             <span>
               <span className="block text-cuerpo font-medium text-primario">
                 Correo
@@ -61,7 +61,7 @@ export default async function PaginaDeAyuda() {
             href="/ayuda/guias-de-exportacion"
             className="flex items-center gap-3 rounded-tarjeta border border-borde bg-superficie p-4 hover:bg-superficie-suave"
           >
-            <ChatCircleDots aria-hidden="true" size={22} className="text-secundario" />
+            <ChatCircleDotsIcon aria-hidden="true" size={22} className="text-secundario" />
             <span>
               <span className="block text-cuerpo font-medium text-primario">
                 Cómo exportar desde mi escáner

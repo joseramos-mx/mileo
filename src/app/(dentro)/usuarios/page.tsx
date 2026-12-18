@@ -66,6 +66,7 @@ export default async function PaginaDeUsuarios() {
                             rol={u.rol}
                             activo={u.activo}
                             pendiente={u.debeCambiarContrasena}
+                            tieneEscaner={u.tieneEscaner}
                             esYo={u.id === yo.id}
                         />
                     </li>

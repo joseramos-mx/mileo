@@ -2,8 +2,14 @@
 
 import { useState, useTransition } from "react";
 import type { Rol } from "@/generated/prisma/enums";
-import { cambiarActivo, cambiarRol, reenviarAcceso } from "./acciones";
+import {
+    cambiarActivo,
+    cambiarRol,
+    cambiarTieneEscaner,
+    reenviarAcceso,
+} from "./acciones";
 import { ETIQUETAS_DE_ROL, ROLES_EN_ORDEN } from "./roles";
+import { cn } from "@/lib/utilidades";
 
 const BOTON =
     "area-tactil rounded-control border border-borde px-3 text-cuerpo text-primario hover:bg-primario/5 disabled:opacity-60";
@@ -15,6 +21,7 @@ export function ControlesDeUsuario({
     rol,
     activo,
     pendiente,
+    tieneEscaner,
     esYo,
 }: {
     id: string;
@@ -23,6 +30,7 @@ export function ControlesDeUsuario({
     activo: boolean;
     /** Todavía no entra con su contraseña temporal ni elige la suya. */
     pendiente: boolean;
+    tieneEscaner: boolean;
     esYo: boolean;
 }) {
     const [enCurso, empezar] = useTransition();
@@ -40,6 +48,35 @@ export function ControlesDeUsuario({
     return (
         <div className="flex flex-col items-start gap-1 sm:items-end">
             <div className="flex flex-wrap items-center gap-2">
+                {rol === "CLINICA" ? (
+                    <button
+                        type="button"
+                        role="switch"
+                        aria-checked={tieneEscaner}
+                        disabled={enCurso}
+                        onClick={() =>
+                            correr(() => cambiarTieneEscaner(id, !tieneEscaner))
+                        }
+                        className="area-tactil inline-flex items-center gap-2 rounded-control border border-borde px-3 text-cuerpo text-primario hover:bg-primario/5 disabled:opacity-60"
+                    >
+                        <span>Tiene escáner</span>
+                        <span
+                            aria-hidden="true"
+                            className={cn(
+                                "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors duration-150",
+                                tieneEscaner ? "bg-accion" : "bg-borde",
+                            )}
+                        >
+                            <span
+                                className={cn(
+                                    "inline-block size-3.5 rounded-full bg-white transition-transform duration-150",
+                                    tieneEscaner ? "translate-x-4" : "translate-x-1",
+                                )}
+                            />
+                        </span>
+                        <span className="sr-only"> para {nombre}</span>
+                    </button>
+                ) : null}
                 <label>
                     <span className="sr-only">Rol de {nombre}</span>
                     <select

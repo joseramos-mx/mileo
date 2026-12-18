@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowUp } from "@phosphor-icons/react";
+import { ArrowDownIcon, ArrowUpIcon } from "@phosphor-icons/react";
 import { Boton } from "@/componentes/Boton";
 
 const SELECTOR_SECCIONES = "[data-seccion-lab]";
@@ -129,7 +129,7 @@ export function NavegadorDeSeccionesDelCaso() {
           title="Subir a la sección anterior"
           className="shadow-lg"
         >
-          <ArrowUp aria-hidden="true" size={20} weight="bold" />
+          <ArrowUpIcon aria-hidden="true" size={20} weight="bold" />
         </Boton>
       ) : null}
 
@@ -145,7 +145,7 @@ export function NavegadorDeSeccionesDelCaso() {
           title="Bajar a la siguiente sección"
           className="shadow-lg"
         >
-          <ArrowDown aria-hidden="true" size={20} weight="bold" />
+          <ArrowDownIcon aria-hidden="true" size={20} weight="bold" />
         </Boton>
       ) : null}
     </nav>

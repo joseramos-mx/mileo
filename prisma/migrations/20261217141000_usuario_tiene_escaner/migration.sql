@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "Usuario" ADD COLUMN IF NOT EXISTS "tieneEscaner" BOOLEAN NOT NULL DEFAULT false;

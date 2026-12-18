@@ -148,8 +148,8 @@ export function ResumenInteractivoDeUnidades({
             role="group"
             aria-label="Odontograma del caso. Seleccione un diente con trabajo para consultar su información."
             className={cn(
-              "h-auto w-full min-w-[34rem]",
-              "lg:mx-auto lg:block lg:h-[min(58vh,34rem)] lg:w-auto lg:max-w-full lg:min-w-0",
+              "mx-auto block h-auto w-full max-w-full",
+              "lg:h-[min(58vh,34rem)] lg:w-auto 2xl:h-[min(62vh,38rem)]",
             )}
           >
             {/* Uniones y riel de puentes (solo lectura) */}
@@ -299,54 +299,51 @@ export function ResumenInteractivoDeUnidades({
           </svg>
         </div>
 
-        {/* Leyenda y selector rápido de dientes con trabajo */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <LeyendaDeDientes unidades={unidadesConDiente} />
-          {unidadesConDiente.length > 1 ? (
-            <div className="flex flex-wrap gap-1.5">
-              {unidadesConDiente.map((u) => {
-                const activo = u.diente === dienteSeleccionado;
-                const tipo = TRABAJOS[u.rol];
-                return (
-                  <button
-                    key={u.diente}
-                    type="button"
-                    aria-pressed={activo}
-                    onClick={() => {
-                      setDienteSeleccionado(u.diente);
-                      if (angosta) {
-                        setArcadaVisibleMovil(
-                          esSuperior(u.diente) ? "superior" : "inferior",
-                        );
-                      }
-                    }}
+        {/* Selector rápido de dientes con trabajo */}
+        {unidadesConDiente.length > 1 ? (
+          <div className="flex flex-wrap justify-start gap-2 md:justify-center">
+            {unidadesConDiente.map((u) => {
+              const activo = u.diente === dienteSeleccionado;
+              const tipo = TRABAJOS[u.rol];
+              return (
+                <button
+                  key={u.diente}
+                  type="button"
+                  aria-pressed={activo}
+                  onClick={() => {
+                    setDienteSeleccionado(u.diente);
+                    if (angosta) {
+                      setArcadaVisibleMovil(
+                        esSuperior(u.diente) ? "superior" : "inferior",
+                      );
+                    }
+                  }}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-control border px-2.5 py-1 text-minimo font-medium transition-colors",
+                    activo
+                      ? "border-accion bg-superficie text-primario shadow-xs"
+                      : "border-borde bg-superficie/60 text-secundario hover:bg-superficie",
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{ backgroundColor: tipo.color }}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-control border px-2.5 py-1 text-minimo font-medium transition-colors",
-                      activo
-                        ? "border-accion bg-superficie text-primario shadow-xs"
-                        : "border-borde bg-superficie/60 text-secundario hover:bg-superficie",
+                      "size-2 shrink-0 rounded-[2px]",
+                      tipo.esAnotacion &&
+                        "border border-dashed bg-transparent!",
                     )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      style={{ backgroundColor: tipo.color }}
-                      className={cn(
-                        "size-2 shrink-0 rounded-[2px]",
-                        tipo.esAnotacion &&
-                          "border border-dashed bg-transparent!",
-                      )}
-                    />
-                    Diente {u.diente}
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
-        </div>
+                  />
+                  Diente {u.diente}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
       </div>
 
       {/* Panel derecho meramente informativo del diente seleccionado */}
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-3 lg:justify-center">
         {unidadDienteActiva && dienteSeleccionado !== null ? (
           <TarjetaInformativaDeUnidad
             unidad={unidadDienteActiva}
@@ -373,7 +370,7 @@ export function ResumenInteractivoDeUnidades({
           alSeleccionarArcada={setArcadaSeleccionada}
         />
       </div>
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-3 lg:justify-center">
         {unidadesArcadaActivas.length > 0 ? (
           unidadesArcadaActivas.map((u, idx) => (
             <TarjetaInformativaDeUnidad
@@ -608,47 +605,6 @@ function TarjetaInformativaDeUnidad({
         </div>
       ) : null}
     </section>
-  );
-}
-
-function LeyendaDeDientes({
-  unidades,
-}: {
-  unidades: (UnidadDelCaso & { diente: number })[];
-}) {
-  const usados = [...new Set(unidades.map((u) => u.rol))];
-  if (usados.length === 0) return null;
-
-  return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-minimo text-secundario">
-      {usados.map((rol) => (
-        <li key={rol} className="flex items-center gap-1.5">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 12 12"
-            className="size-3 shrink-0"
-          >
-            <rect
-              x="1"
-              y="1"
-              width="10"
-              height="10"
-              rx="3"
-              strokeWidth="1.5"
-              fill={
-                TRABAJOS[rol].esAnotacion ? "none" : tinte(TRABAJOS[rol].color)
-              }
-              stroke={TRABAJOS[rol].color}
-              strokeDasharray={
-                TRABAJOS[rol].esAnotacion ? "2.5 2" : undefined
-              }
-            />
-          </svg>
-          {TRABAJOS[rol].nombre}
-          {TRABAJOS[rol].esAnotacion ? " (no se fabrica)" : ""}
-        </li>
-      ))}
-    </ul>
   );
 }
 

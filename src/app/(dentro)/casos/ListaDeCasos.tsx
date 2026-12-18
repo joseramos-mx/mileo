@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MagnifyingGlass, CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon, CaretRightIcon, CaretLeftIcon } from "@phosphor-icons/react";
 import type { BorradorDeCaso } from "@/lib/casos";
 import {
   TarjetaDeCaso,
@@ -153,7 +153,7 @@ export function ListaDeCasos({
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
+    <div className="mx-auto flex w-full max-w-7xl 2xl:max-w-[96rem] flex-col gap-8">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-titulo font-semibold text-primario">
@@ -175,7 +175,7 @@ export function ListaDeCasos({
                 Buscar casos por folio, paciente, iniciales, doctor, clínica,
                 etapa o material
               </span>
-              <MagnifyingGlass
+              <MagnifyingGlassIcon
                 aria-hidden="true"
                 size={16}
                 className="pointer-events-none absolute left-3 text-secundario"
@@ -283,7 +283,7 @@ export function ListaDeCasos({
                       : "bg-superficie text-primario hover:bg-superficie-suave",
                   )}
                 >
-                  <CaretLeft aria-hidden="true" size={16} />
+                  <CaretLeftIcon aria-hidden="true" size={16} />
                   Anterior
                 </button>
 
@@ -320,7 +320,7 @@ export function ListaDeCasos({
                   )}
                 >
                   Siguiente
-                  <CaretRight aria-hidden="true" size={16} />
+                  <CaretRightIcon aria-hidden="true" size={16} />
                 </button>
               </div>
             </nav>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Printer } from "@phosphor-icons/react";
+import { PrinterIcon } from "@phosphor-icons/react";
 import { Boton } from "@/componentes/Boton";
 import { ejecutar } from "@/lib/acciones-cliente";
 import { solicitarImpresionDeTicket } from "../acciones";
@@ -30,7 +30,7 @@ export function BotonImprimirNavegador({ casoId }: { casoId: string }) {
             })
           }
         >
-          <Printer aria-hidden="true" size={18} />
+          <PrinterIcon aria-hidden="true" size={18} />
           {enviando ? "Enviando…" : "Mandar a imprimir Ticket"}
         </Boton>
 

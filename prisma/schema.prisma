@@ -74,6 +74,9 @@ model Usuario {
   /// Si el usuario de clínica ya completó o cerró el tutorial de inicio.
   tutorialVisto Boolean @default(false)
 
+  /// Si el doctor cuenta con escáner asignado (activa tarjeta de escáner y meta mensual).
+  tieneEscaner Boolean @default(false)
+
   invitadoPorId String?
   invitadoPor   Usuario?  @relation("Invitaciones", fields: [invitadoPorId], references: [id])
   invitados     Usuario[] @relation("Invitaciones")

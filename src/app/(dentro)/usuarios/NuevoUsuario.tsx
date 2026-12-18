@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import { Plus, X } from "@phosphor-icons/react";
+import { PlusIcon, XIcon } from "@phosphor-icons/react";
 import { crearUsuario, type EstadoDelFormulario } from "./acciones";
 import { ETIQUETAS_DE_ROL, ROLES_EN_ORDEN } from "./roles";
 
@@ -37,7 +37,7 @@ export function NuevoUsuario({
         onClick={() => modal.current?.showModal()}
         className="area-tactil flex items-center gap-1.5 rounded-tarjeta bg-accion px-4 text-cuerpo font-medium text-sobre-accion transition-colors hover:bg-accion-encima"
       >
-        <Plus aria-hidden="true" size={16} weight="bold" />
+        <PlusIcon aria-hidden="true" size={16} weight="bold" />
         Agregar usuario
       </button>
 
@@ -64,7 +64,7 @@ export function NuevoUsuario({
             onClick={() => modal.current?.close()}
             className="area-tactil flex items-center justify-center rounded-control text-secundario hover:bg-primario/5"
           >
-            <X aria-hidden="true" size={18} />
+            <XIcon aria-hidden="true" size={18} />
             <span className="sr-only">Cerrar</span>
           </button>
         </div>

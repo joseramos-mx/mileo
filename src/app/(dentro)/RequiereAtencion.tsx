@@ -40,7 +40,7 @@ export async function RequiereAtencion() {
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-7xl 2xl:max-w-[96rem] flex-col gap-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-cuerpo text-secundario">Buen día</p>

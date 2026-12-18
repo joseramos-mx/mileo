@@ -46,7 +46,7 @@ export default async function PaginaDeConfiguracion() {
   const mostrarInvitaciones = puedeInvitar(usuario);
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 pb-8">
+    <div className="mx-auto flex w-full max-w-7xl 2xl:max-w-[90rem] flex-col gap-6 pb-8">
       <h1 className="pt-4 pb-4 text-titulo font-semibold text-primario">
         Configuración
       </h1>

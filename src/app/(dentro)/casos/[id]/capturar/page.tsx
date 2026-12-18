@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr";
 import { prisma } from "@/lib/prisma";
 import { exigirUsuario, esDelLaboratorio, filtroDeCasos } from "@/lib/autorizacion";
 import { PasosDelCaso, pasosDelAlta } from "@/componentes/PasosDelCaso";
@@ -71,7 +71,7 @@ export default async function PaginaDeCaptura({
             data-tour-captura="continuar-archivos"
           >
             Continuar a los archivos
-            <ArrowRight aria-hidden="true" size={16} />
+            <ArrowRightIcon aria-hidden="true" size={16} />
           </BotonEnlace>
         </div>
       </header>

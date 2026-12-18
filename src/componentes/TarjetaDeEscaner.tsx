@@ -75,13 +75,13 @@ export function TarjetaDeEscaner({
   return (
     <section
       aria-labelledby="escaner"
-      className="vidrio flex h-full shrink-0 gap-4 overflow-hidden rounded-contenedor p-4 max-lg:min-h-[18rem] xl:p-5"
+      className="vidrio flex shrink-0 gap-4 overflow-hidden rounded-contenedor p-4 xl:h-full xl:p-5"
     >
       {/* La foto del equipo, de arriba abajo. La entrega el equipo de diseño (§9). */}
       {/* El ancho va en proporción y no en rem fijos: con el texto al 200% una
           columna fija se come la tarjeta entera (§7). */}
       {/* La foto ocupa el alto del recuadro, de un lado, bien espaciada. */}
-      <div className="flex w-[34%] max-w-36 shrink-0 items-center justify-center py-1">
+      <div className="flex h-36 w-[32%] max-w-36 shrink-0 items-center justify-center py-1 sm:h-44 xl:h-full">
         {escaner.fotoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img

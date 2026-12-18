@@ -47,12 +47,13 @@ export default async function PaginaDeInicio({
   // mañana (O-5).
   if (esDelLaboratorio(usuario)) return <RequiereAtencion />;
 
+  const mostrarEscaner = usuario.rol === "CLINICA" && usuario.tieneEscaner;
   const [leTocan, borradores, enCurso, disenos, escaner] = await Promise.all([
     casosQueLeTocan(usuario),
     borradoresDeLaClinica(usuario),
     casosEnCurso(usuario),
     disenosRecientes(usuario),
-    escanerDeLaClinica(usuario),
+    mostrarEscaner ? escanerDeLaClinica(usuario) : Promise.resolve(null),
   ]);
 
   const nombreDePila = usuario.nombreCompleto.split(" ")[0];
@@ -113,7 +114,7 @@ export default async function PaginaDeInicio({
   return (
     <div className="flex flex-col gap-4">
       {/* Lo que cabe en una pantalla: la bienvenida y el recuadro. */}
-      <div className="flex flex-col gap-4 xl:min-h-[42rem] xl:h-[calc(100dvh-6rem)]">
+      <div className="flex flex-col gap-4">
         <PanelDeBienvenida
           nombreDePila={nombreDePila}
           cuantosLeTocan={leTocan.length}
@@ -123,11 +124,17 @@ export default async function PaginaDeInicio({
 
         <hr className="linea-suave shrink-0" />
 
-        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(15.5rem,19rem)_minmax(0,1fr)_minmax(18rem,23.75rem)]">
-          <TarjetaDeEscaner escaner={escaner} />
+        <div
+          className={
+            mostrarEscaner
+              ? "grid grid-cols-1 gap-3 lg:grid-cols-2 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(15.5rem,19rem)_minmax(0,1fr)_minmax(18rem,23.75rem)] 2xl:grid-cols-[minmax(17rem,21rem)_minmax(0,1fr)_minmax(20rem,26rem)]"
+              : "grid grid-cols-1 gap-3 lg:grid-cols-2 xl:min-h-0 xl:flex-1 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,23.75rem)] 2xl:grid-cols-[minmax(0,1fr)_minmax(20rem,26rem)]"
+          }
+        >
+          {mostrarEscaner ? <TarjetaDeEscaner escaner={escaner} /> : null}
 
           {/* Lo último que pasó con cada diseño. */}
-          <div className="flex min-w-0 flex-col gap-3 overflow-y-auto sin-barra">
+          <div className="flex min-w-0 flex-col gap-3">
             {disenos.length === 0 ? (
               <p className="vidrio rounded-contenedor p-6 text-cuerpo text-secundario">
                 Todavía no hay diseños en curso. En cuanto su técnico termine
@@ -144,7 +151,7 @@ export default async function PaginaDeInicio({
               demás pantallas. Lo que no cabe se desplaza dentro de la columna. */}
           <aside
             aria-labelledby="en-curso"
-            className="flex min-w-0 flex-col gap-3 overflow-y-auto sin-barra lg:col-span-2 xl:col-span-1"
+            className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 lg:col-span-2 xl:col-span-1 xl:flex xl:flex-col"
           >
             <h2 id="en-curso" className="sr-only">
               Sus casos en curso
@@ -156,7 +163,11 @@ export default async function PaginaDeInicio({
 
             <Link
               href="/casos"
-              className="alto-tactil relative inline-flex w-fit shrink-0 items-center rounded-full bg-accion px-6 text-cuerpo font-medium text-sobre-accion transition-colors duration-150 hover:bg-accion-encima"
+              className={
+                enCurso.length % 2 === 0
+                  ? "alto-tactil relative inline-flex w-fit shrink-0 items-center self-start rounded-full bg-accion px-6 text-cuerpo font-medium text-sobre-accion transition-colors duration-150 hover:bg-accion-encima md:col-span-2"
+                  : "alto-tactil relative inline-flex w-fit shrink-0 items-center self-start rounded-full bg-accion px-6 text-cuerpo font-medium text-sobre-accion transition-colors duration-150 hover:bg-accion-encima md:place-self-center xl:place-self-auto xl:self-start"
+              }
             >
               Ver mis casos
               {leTocan.length > 0 ? (

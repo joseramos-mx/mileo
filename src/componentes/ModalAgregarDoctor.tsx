@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { UserPlus, X } from "@phosphor-icons/react";
+import { UserPlusIcon, XIcon } from "@phosphor-icons/react";
 import { Boton } from "@/componentes/Boton";
 import { Campo } from "@/componentes/Campo";
 import { agregarDoctorPuntoVenta } from "@/app/(dentro)/doctores/acciones";
@@ -64,7 +64,7 @@ export function ModalAgregarDoctor({
               id="titulo-agregar-doctor"
               className="flex items-center gap-2 text-subtitulo font-semibold text-primario"
             >
-              <UserPlus aria-hidden="true" size={20} />
+              <UserPlusIcon aria-hidden="true" size={20} />
               Agregar doctor
             </h2>
             <p className="mt-1 text-menor text-secundario">
@@ -77,7 +77,7 @@ export function ModalAgregarDoctor({
             aria-label="Cerrar"
             className="flex size-8 shrink-0 items-center justify-center rounded-control text-secundario hover:bg-superficie-suave hover:text-primario"
           >
-            <X aria-hidden="true" size={18} />
+            <XIcon aria-hidden="true" size={18} />
           </button>
         </div>
 
