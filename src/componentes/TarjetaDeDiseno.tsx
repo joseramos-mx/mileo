@@ -24,7 +24,7 @@ export function TarjetaDeDiseno({ diseno }: { diseno: DisenoReciente }) {
   return (
     // shrink-0: dentro de una columna que se desplaza, los hijos se encogen por
     // omisión y la tarjeta acaba cortando su propio texto.
-    <article className="vidrio shrink-0 overflow-hidden rounded-contenedor">
+    <article className="vidrio vidrio-toque relative shrink-0 overflow-hidden rounded-contenedor">
       <div className="flex flex-col sm:flex-row">
         {/* --- La vista del caso ------------------------------------------- */}
         <div className="flex items-center justify-center bg-primario/5 p-4 sm:w-2/5">
@@ -113,14 +113,14 @@ export function TarjetaDeDiseno({ diseno }: { diseno: DisenoReciente }) {
           <div className="mt-auto flex flex-wrap gap-x-5 gap-y-1 pt-2">
             <Link
               href={`/casos/${diseno.casoId}`}
-              className="alto-tactil inline-flex items-center gap-1.5 text-menor font-medium text-primario hover:text-enlace"
+              className="alto-tactil inline-flex items-center gap-1.5 text-menor font-medium text-primario after:absolute after:inset-0 after:z-0 hover:text-enlace"
             >
               <ArrowRight aria-hidden="true" size={15} />
               {leToca ? "Revisar el diseño" : "Ver el caso"}
             </Link>
             <Link
               href={`/casos/${diseno.casoId}#chat`}
-              className="alto-tactil inline-flex items-center gap-1.5 text-menor font-medium text-primario hover:text-enlace"
+              className="alto-tactil relative z-10 inline-flex items-center gap-1.5 text-menor font-medium text-primario hover:text-enlace"
             >
               <ChatCircleDots aria-hidden="true" size={15} />
               Escribirle a su técnico
