@@ -44,6 +44,7 @@ const PAQUETERIAS_MX = [
   "afimex",
   "paquetexpress",
   "jtexpress",
+  "99minutos",
 ] as const;
 
 export function tieneEnvia(): boolean {
