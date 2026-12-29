@@ -14,6 +14,7 @@ import { siguienteFolio, siguienteFolioDePaciente } from "@/lib/casos";
 import { sePuedeEnviar, loQueFalta } from "@/lib/admision";
 import { empujarTicketARaspberry } from "@/lib/ticket";
 import { calcularFechaDeEntrega } from "@/lib/etapas";
+import { POLITICAS_SERVICIO_MARKDOWN } from "@/lib/politicas-servicio";
 import { congelarCotizacion } from "@/lib/cotizador-caso";
 import { arcadaDe, nombreDelTramo, tramosDe } from "@/lib/tramos";
 import {
@@ -494,9 +495,17 @@ export async function guardarEntregaRapida(
 export async function enviarCaso(
   casoId: string,
   omitirArchivos = false,
+  aceptoPoliticas = true,
 ): Promise<{ error?: string }> {
   const usuario = await exigirUsuario();
   const delLaboratorio = esDelLaboratorio(usuario);
+
+  if (!delLaboratorio && !aceptoPoliticas) {
+    return {
+      error:
+        "Debe aceptar las condiciones y políticas del laboratorio antes de enviar el caso.",
+    };
+  }
 
   const caso = await prisma.caso.findFirst({
     where: { id: casoId, ...filtroDeCasos(usuario) },
@@ -543,6 +552,11 @@ export async function enviarCaso(
         };
       }
 
+      const tienePrecioCompleto =
+        cotizacion.cotizacion.sinPrecio === 0 &&
+        !cotizacion.cotizacion.recargoPorConfirmar &&
+        cotizacion.cotizacion.totalCentavos > 0;
+
       const ahora = new Date();
       const esCasoLab = delLaboratorio || caso.creadoPorLaboratorio;
       await bd.caso.update({
@@ -551,6 +565,11 @@ export async function enviarCaso(
           esBorrador: false,
           enviadoEn: ahora,
           etapa: esCasoLab ? "ACEPTADO" : "RECIBIDO",
+          requiereCorreccion: false,
+          motivoCierre: null,
+          politicasAceptadas: true,
+          politicasAceptadasEn: ahora,
+          politicasAceptadasMarkdown: POLITICAS_SERVICIO_MARKDOWN,
           ...(esCasoLab
             ? {
                 aceptadoEn: ahora,
@@ -560,6 +579,9 @@ export async function enviarCaso(
                 ),
                 creadoPorLaboratorio: true,
               }
+            : {}),
+          ...(!esCasoLab && tienePrecioCompleto
+            ? { montoTotalCentavos: cotizacion.cotizacion.totalCentavos }
             : {}),
         },
       });

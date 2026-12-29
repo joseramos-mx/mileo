@@ -1,18 +1,23 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircleIcon, CircleIcon } from "@phosphor-icons/react";
+import { CheckCircleIcon, CircleIcon, FileTextIcon, XIcon } from "@phosphor-icons/react";
 import { Boton } from "@/componentes/Boton";
 import type { EstadoDeAdmision } from "@/lib/admision";
 import { enviarCaso } from "../../acciones";
 import { ejecutar } from "@/lib/acciones-cliente";
+import {
+  COMUNICACION,
+  GARANTIA,
+  POLITICAS_INTERNAS,
+  REQUISITOS_DE_TRABAJO,
+} from "@/lib/politicas-servicio";
 
 /**
  * Lista de admisión (SKILL.md O-2).
  *
- * Bloquea el envío mientras falte algo, y dice qué hacer para completarlo, no
- * qué falló (§6.5). La misma lista corre en el servidor: apagar el botón desde
- * el navegador no sirve de nada.
+ * Bloquea el envío mientras falte algo o no se hayan aceptado las condiciones
+ * y políticas del laboratorio.
  */
 export function ListaDeAdmision({
   casoId,
@@ -27,12 +32,15 @@ export function ListaDeAdmision({
 }) {
   const [error, setError] = useState<string | null>(null);
   const [sinTodosLosArchivos, setSinTodosLosArchivos] = useState(false);
+  const [aceptoCondiciones, setAceptoCondiciones] = useState(false);
+  const [mostrarPoliticas, setMostrarPoliticas] = useState(false);
   const [enviando, empezar] = useTransition();
 
   const trabajoListo =
     puntos.find((p) => p.clave === "tipo-de-trabajo")?.cumplido ?? false;
   const puedeEnviarAhora =
-    listo || (delLaboratorio && sinTodosLosArchivos && trabajoListo);
+    (listo || (delLaboratorio && sinTodosLosArchivos && trabajoListo)) &&
+    (delLaboratorio || aceptoCondiciones);
 
   return (
     <section
@@ -104,7 +112,33 @@ export function ListaDeAdmision({
             </span>
           </span>
         </label>
-      ) : null}
+      ) : (
+        <div className="rounded-tarjeta border border-borde bg-superficie-suave p-3.5">
+          <label className="flex cursor-pointer items-start gap-2.5">
+            <input
+              type="checkbox"
+              checked={aceptoCondiciones}
+              onChange={(e) => setAceptoCondiciones(e.target.checked)}
+              className="mt-1 size-4 shrink-0 accent-[var(--rol-accion)]"
+            />
+            <span className="text-menor text-primario">
+              He leído y acepto los requisitos de trabajo, garantía y políticas
+              internas del laboratorio.{" "}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMostrarPoliticas(true);
+                }}
+                className="inline-flex items-center gap-1 font-medium text-enlace underline underline-offset-4"
+              >
+                <FileTextIcon aria-hidden="true" size={14} />
+                Ver condiciones y políticas
+              </button>
+            </span>
+          </label>
+        </div>
+      )}
 
       <p
         role="alert"
@@ -131,6 +165,7 @@ export function ListaDeAdmision({
                 enviarCaso(
                   casoId,
                   delLaboratorio && sinTodosLosArchivos,
+                  delLaboratorio || aceptoCondiciones,
                 ),
               );
               if (resultado?.error) setError(resultado.error);
@@ -147,8 +182,123 @@ export function ListaDeAdmision({
 
       {!puedeEnviarAhora ? (
         <p className="text-center text-minimo text-secundario">
-          En cuanto complete la lista se activa el botón.
+          {delLaboratorio
+            ? "En cuanto complete la lista se activa el botón."
+            : !listo
+              ? "Complete los archivos obligatorios y acepte las políticas para activar el botón."
+              : "Acepte las condiciones y políticas del laboratorio para enviar el caso."}
         </p>
+      ) : null}
+
+      {/* Popup / Modal de Condiciones y Políticas (Servicios a Clientes) */}
+      {mostrarPoliticas ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titulo-politicas-servicio"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+          onClick={() => setMostrarPoliticas(false)}
+        >
+          <div
+            className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-contenedor border border-borde bg-superficie shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3 border-b border-borde px-5 py-4">
+              <div>
+                <h3
+                  id="titulo-politicas-servicio"
+                  className="text-subtitulo font-semibold text-primario"
+                >
+                  Servicios a Clientes · Condiciones y Políticas
+                </h3>
+                <p className="text-minimo text-secundario">
+                  Requisitos de trabajo, garantía, comunicación y políticas internas
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMostrarPoliticas(false)}
+                aria-label="Cerrar ventana de políticas"
+                className="flex h-8 w-8 items-center justify-center rounded-control text-secundario hover:bg-superficie-suave hover:text-primario"
+              >
+                <XIcon aria-hidden="true" size={18} />
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-5 overflow-y-auto px-5 py-4 text-menor text-primario">
+              <section className="flex flex-col gap-2">
+                <h4 className="font-semibold uppercase tracking-wide text-primario">
+                  Requisitos de trabajo
+                </h4>
+                <ul className="flex flex-col gap-2 text-secundario">
+                  {REQUISITOS_DE_TRABAJO.map((item) => (
+                    <li key={item} className="leading-relaxed">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className="flex flex-col gap-2 border-t border-borde pt-4">
+                <h4 className="font-semibold uppercase tracking-wide text-primario">
+                  Garantía
+                </h4>
+                <ul className="flex flex-col gap-2 text-secundario">
+                  {GARANTIA.map((item) => (
+                    <li key={item} className="leading-relaxed">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className="flex flex-col gap-2 border-t border-borde pt-4">
+                <h4 className="font-semibold uppercase tracking-wide text-primario">
+                  Comunicación
+                </h4>
+                <ul className="flex flex-col gap-2 text-secundario">
+                  {COMUNICACION.map((item) => (
+                    <li key={item} className="leading-relaxed">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+
+              <section className="flex flex-col gap-2 border-t border-borde pt-4">
+                <h4 className="font-semibold uppercase tracking-wide text-primario">
+                  Políticas internas
+                </h4>
+                <ul className="flex flex-col gap-2 text-secundario">
+                  {POLITICAS_INTERNAS.map((item) => (
+                    <li key={item} className="leading-relaxed">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-borde bg-superficie-suave px-5 py-3">
+              <Boton
+                type="button"
+                onClick={() => setMostrarPoliticas(false)}
+              >
+                Cerrar
+              </Boton>
+              <Boton
+                type="button"
+                tono="principal"
+                onClick={() => {
+                  setAceptoCondiciones(true);
+                  setMostrarPoliticas(false);
+                }}
+              >
+                Aceptar condiciones y cerrar
+              </Boton>
+            </div>
+          </div>
+        </div>
       ) : null}
     </section>
   );

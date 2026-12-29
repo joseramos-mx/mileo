@@ -26,6 +26,9 @@ import {
   esExtension3DVisualizable,
   rutaDeLaMalla,
 } from "@/lib/malla";
+import { extraerTotalDeCotizacion, obtenerCostosEnvio } from "@/lib/pagos";
+import { PanelRastreoEnvio } from "./PanelRastreoEnvio";
+import { verificarPagoStripeAlRegresar } from "./acciones";
 import { LineaDeTiempo } from "./LineaDeTiempo";
 import { Aprobacion, VistaPrevia3D } from "./Aprobacion";
 import { Chat } from "./Chat";
@@ -34,6 +37,7 @@ import {
   ControlesDelLaboratorio,
   MoverEtapaDelLaboratorio,
 } from "./ControlesDelLaboratorio";
+import { PanelDePagos } from "./PanelDePagos";
 import { ResumenInteractivoDeUnidades } from "./ResumenInteractivoDeUnidades";
 import { NavegadorDeSeccionesDelCaso } from "./NavegadorDeSeccionesDelCaso";
 
@@ -79,11 +83,30 @@ export default async function PaginaDeCaso({
   const { id } = await params;
   const consulta = await searchParams;
 
+  const sessionId =
+    typeof consulta.session_id === "string" ? consulta.session_id : null;
+  if (consulta.pago === "exito" && sessionId) {
+    await verificarPagoStripeAlRegresar(id, sessionId);
+  }
+
   const caso = await prisma.caso.findFirst({
     where: { id, ...filtroDeCasos(usuario) },
     include: {
       paciente: true,
-      doctor: { select: { nombreCompleto: true } },
+      clinica: {
+        select: {
+          nombre: true,
+          ciudad: true,
+          codigoPostal: true,
+          calle: true,
+          numeroExterior: true,
+          colonia: true,
+          estadoEnvio: true,
+          telefonoEnvio: true,
+          correoEnvio: true,
+        },
+      },
+      doctor: { select: { nombreCompleto: true, correo: true, telefono: true } },
       doctorPuntoVenta: { select: { nombre: true, telefono: true } },
       tecnico: { select: { nombreCompleto: true, fotoUrl: true } },
       unidades: { orderBy: { diente: "asc" } },
@@ -203,6 +226,22 @@ export default async function PaginaDeCaso({
       })),
   );
   const recienEnviado = consulta.enviado === "1";
+  const costosEnvio = await obtenerCostosEnvio();
+  const totalCentavos =
+    caso.montoTotalCentavos ?? extraerTotalDeCotizacion(caso.cotizacion);
+  const infoFabricacion = caso.infoFabricacion as {
+    material?: string | null;
+    disco?: string | null;
+    maquina?: string | null;
+    comoSeRealizo?: string | null;
+  } | null;
+  const tieneInfoFabricacion = Boolean(
+    infoFabricacion &&
+      (infoFabricacion.material ||
+        infoFabricacion.disco ||
+        infoFabricacion.maquina ||
+        infoFabricacion.comoSeRealizo),
+  );
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 pb-8">
@@ -294,7 +333,96 @@ export default async function PaginaDeCaso({
             tieneCalidad={caso.controlDeCalidad !== null}
           />
         ) : null}
+
+        {delLaboratorio && tieneInfoFabricacion && infoFabricacion ? (
+          <section
+            aria-label="Información de fabricación"
+            className="rounded-tarjeta border border-borde bg-superficie p-4"
+          >
+            <p className="text-minimo font-medium text-secundario">
+              Cómo y con qué se realizó (laboratorio)
+            </p>
+            <dl className="mt-2 grid gap-2 text-menor sm:grid-cols-3">
+              {infoFabricacion.material ? (
+                <div>
+                  <dt className="text-minimo text-secundario">Material</dt>
+                  <dd className="font-medium text-primario">
+                    {infoFabricacion.material}
+                  </dd>
+                </div>
+              ) : null}
+              {infoFabricacion.disco ? (
+                <div>
+                  <dt className="text-minimo text-secundario">Disco / bloque</dt>
+                  <dd className="font-medium text-primario">
+                    {infoFabricacion.disco}
+                  </dd>
+                </div>
+              ) : null}
+              {infoFabricacion.maquina ? (
+                <div>
+                  <dt className="text-minimo text-secundario">Máquina</dt>
+                  <dd className="font-medium text-primario">
+                    {infoFabricacion.maquina}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+            {infoFabricacion.comoSeRealizo ? (
+              <p className="mt-2 text-menor text-primario">
+                <span className="text-secundario">Proceso: </span>
+                {infoFabricacion.comoSeRealizo}
+              </p>
+            ) : null}
+          </section>
+        ) : null}
       </header>
+
+      {/* Evaluación inicial, cotización, anticipo 50% y liquidación (Stripe). */}
+      {!caso.creadoPorLaboratorio ? (
+        <PanelDePagos
+          casoId={caso.id}
+          etapa={caso.etapa}
+          delLaboratorio={delLaboratorio}
+          totalCentavos={totalCentavos}
+          montoOriginalCentavos={caso.montoOriginalCentavos}
+          motivoCambioPrecio={caso.motivoCambioPrecio}
+          anticipoCentavos={caso.anticipoCentavos}
+          anticipoPagado={caso.anticipoPagadoEn !== null}
+          liquidacionPagada={caso.liquidacionPagadaEn !== null}
+          modalidadEnvioActual={caso.modalidadEnvio}
+          costoEnvioActualCentavos={caso.costoEnvioCentavos}
+          costosEnvio={costosEnvio}
+          motivoCierre={caso.motivoCierre}
+          clinicaDireccion={{
+            ciudad: caso.clinica.ciudad ?? "",
+            codigoPostal: caso.clinica.codigoPostal ?? "",
+            calle: caso.clinica.calle ?? "",
+            numeroExterior: caso.clinica.numeroExterior ?? "",
+            colonia: caso.clinica.colonia ?? "",
+            estadoEnvio: caso.clinica.estadoEnvio ?? "CX",
+            telefonoEnvio:
+              caso.clinica.telefonoEnvio ?? caso.doctor.telefono ?? "",
+            correoEnvio: caso.clinica.correoEnvio ?? caso.doctor.correo,
+          }}
+          envioEnvia={{
+            carrier: caso.enviaCarrier,
+            servicioNombre: caso.enviaServicioNombre,
+            numeroGuia: caso.numeroGuia,
+            urlEtiquetaPdf: caso.urlEtiquetaPdf,
+            urlRastreo: caso.urlRastreo,
+          }}
+        />
+      ) : null}
+
+      {caso.numeroGuia ? (
+        <PanelRastreoEnvio
+          casoId={caso.id}
+          numeroGuia={caso.numeroGuia}
+          servicioNombre={caso.enviaServicioNombre}
+          urlRastreo={caso.urlRastreo}
+        />
+      ) : null}
 
       <section
         data-seccion-lab="unidades"

@@ -28,6 +28,14 @@ model Clinica {
   /// Donde se entregan las piezas. Vacia al registrarse: la clinica la
   /// completa en ajustes, y sin ella no se puede enviar un caso.
   direccionEntrega String?
+  /// Dirección estructurada para cotizar y generar guías en Envia.com.
+  codigoPostal     String?
+  calle            String?
+  numeroExterior   String?
+  colonia          String?
+  estadoEnvio      String?
+  telefonoEnvio    String?
+  correoEnvio      String?
   creadoEn DateTime @default(now())
 
   /// Cuantos casos al mes son la meta de esta clinica. Es lo que enseña la
@@ -168,6 +176,23 @@ enum Etapa {
   REHACER
   DECLINADO
   CANCELADO
+}
+
+enum TipoPago {
+  ANTICIPO
+  LIQUIDACION
+}
+
+enum EstadoPago {
+  PENDIENTE
+  PAGADO
+  FALLIDO
+}
+
+enum ModalidadEnvio {
+  LOCAL
+  NACIONAL
+  RECOLECCION
 }
 
 enum Indicacion {
@@ -322,6 +347,34 @@ model Caso {
   /// tarifas cambian: un caso ya enviado no debe cambiar de precio después.
   cotizacion    Json?
 
+  /// Totales, anticipo (50%), liquidación (50% + envío) y estado de cierre.
+  montoTotalCentavos    Int?
+  montoOriginalCentavos Int?
+  motivoCambioPrecio    String?
+  anticipoCentavos      Int?
+  anticipoPagadoEn      DateTime?
+  liquidacionCentavos   Int?
+  liquidacionPagadaEn   DateTime?
+  modalidadEnvio        ModalidadEnvio?
+  costoEnvioCentavos    Int?
+  enviaCarrier          String?
+  enviaServicio         String?
+  enviaServicioNombre   String?
+  enviaShipmentId       Int?
+  numeroGuia            String?
+  urlEtiquetaPdf        String?
+  urlRastreo            String?
+  motivoCierre          String?
+  requiereCorreccion    Boolean         @default(false)
+
+  /// Cómo y con qué se fabricó la pieza (material, disco, máquina, notas) al cerrar calidad.
+  infoFabricacion       Json?
+
+  /// Aceptación de condiciones y políticas de servicio al mandar el caso.
+  politicasAceptadas         Boolean   @default(false)
+  politicasAceptadasEn       DateTime?
+  politicasAceptadasMarkdown String?
+
   enRiesgo             Boolean @default(false)
   motivoRiesgo         String?
   creadoPorLaboratorio Boolean @default(false)
@@ -341,6 +394,7 @@ model Caso {
   aprobaciones Aprobacion[]
   mensajes    Mensaje[]
   avisos      Aviso[]
+  pagos       Pago[]
   controlDeCalidad ControlDeCalidad?
 
   @@index([clinicaId, etapa])
@@ -804,5 +858,31 @@ model AjustesDeCotizacion {
   diasHabiles Int[]  @default([1, 2, 3, 4, 5])
   zonaHoraria String @default("America/Mexico_City")
 
+  /// Costos de envío por modalidad (en centavos MXN).
+  envioLocalCentavos    Int @default(5000)
+  envioNacionalCentavos Int @default(15000)
+
   actualizadoEn DateTime @default(now()) @updatedAt
+}
+
+/// Pagos de Stripe asociados a un caso (anticipo 50% y liquidación 50% + envío).
+model Pago {
+  id     String @id @default(cuid())
+  casoId String
+  caso   Caso   @relation(fields: [casoId], references: [id], onDelete: Cascade)
+
+  tipo           TipoPago
+  estado         EstadoPago      @default(PENDIENTE)
+  montoCentavos  Int
+  envioCentavos  Int             @default(0)
+  modalidadEnvio ModalidadEnvio?
+
+  stripeSessionId       String? @unique
+  stripePaymentIntentId String?
+  pagadoEn              DateTime?
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  @@index([casoId, tipo])
 }

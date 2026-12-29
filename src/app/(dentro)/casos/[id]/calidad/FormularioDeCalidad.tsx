@@ -48,6 +48,10 @@ export function FormularioDeCalidad({
   const [kit, setKit] = useState<string[]>([]);
   const [numeroDeGuia, setNumeroDeGuia] = useState("");
   const [enlaceDeRastreo, setEnlaceDeRastreo] = useState("");
+  const [materialUsado, setMaterialUsado] = useState("");
+  const [disco, setDisco] = useState("");
+  const [maquina, setMaquina] = useState("");
+  const [comoSeRealizo, setComoSeRealizo] = useState("");
   const [autorizaCorreo, setAutorizaCorreo] = useState("");
   const [motivo, setMotivo] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -73,6 +77,10 @@ export function FormularioDeCalidad({
           kit,
           numeroDeGuia,
           enlaceDeRastreo,
+          materialUsado,
+          disco,
+          maquina,
+          comoSeRealizo,
           autorizaCorreo,
           motivo,
         }),
@@ -154,6 +162,51 @@ export function FormularioDeCalidad({
           </label>
         ))}
       </fieldset>
+
+      {/* --- Cómo y con qué se realizó ------------------------------------- */}
+      <section className="flex flex-col gap-4 rounded-contenedor border border-borde bg-superficie p-4">
+        <div>
+          <h2 className="text-subtitulo font-semibold text-primario">
+            Cómo y con qué se realizó
+          </h2>
+          <p className="mt-1 text-menor text-secundario">
+            Registro interno para trazabilidad del laboratorio (material, disco,
+            máquina y proceso).
+          </p>
+        </div>
+
+        <Campo
+          etiqueta="Material utilizado"
+          name="materialUsado"
+          autoComplete="off"
+          placeholder="Ej. Zirconio multicapa, disilicato de litio…"
+          value={materialUsado}
+          onChange={(e) => setMaterialUsado(e.target.value)}
+        />
+        <Campo
+          etiqueta="Disco o bloque"
+          name="disco"
+          autoComplete="off"
+          placeholder="Ej. Disco Aidite A2 / Lote…"
+          value={disco}
+          onChange={(e) => setDisco(e.target.value)}
+        />
+        <Campo
+          etiqueta="Máquina o equipo"
+          name="maquina"
+          autoComplete="off"
+          placeholder="Ej. Fresadora Roland DWX-52D, impresora 3D…"
+          value={maquina}
+          onChange={(e) => setMaquina(e.target.value)}
+        />
+        <CampoDeTexto
+          etiqueta="Cómo se realizó (observaciones)"
+          name="comoSeRealizo"
+          placeholder="Detalles del fresado, sinterizado, maquillaje o glaseado…"
+          value={comoSeRealizo}
+          onChange={(e) => setComoSeRealizo(e.target.value)}
+        />
+      </section>
 
       {/* --- La guía ------------------------------------------------------- */}
       <section className="flex flex-col gap-4">
