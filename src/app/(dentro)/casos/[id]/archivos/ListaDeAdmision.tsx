@@ -77,8 +77,8 @@ export function ListaDeAdmision({
             <div>
               <p className="text-cuerpo text-primario">
                 {punto.titulo}
-                {delLaboratorio &&
-                  punto.clave !== "tipo-de-trabajo" &&
+                {(punto.opcional ||
+                  (delLaboratorio && punto.clave !== "tipo-de-trabajo")) &&
                   !punto.cumplido ? (
                   <span className="ml-1.5 text-minimo text-secundario">
                     (opcional)

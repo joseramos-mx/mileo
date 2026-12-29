@@ -38,8 +38,8 @@ const APARTADOS_BASE: ApartadoDeArchivo[] = [
   },
   {
     tipo: "FOTO_COLOR",
-    etiqueta: "Foto del color",
-    ayuda: "Foto con buena luz para igualar el tono del paciente.",
+    etiqueta: "Foto del color (opcional)",
+    ayuda: "Opcional: foto con buena luz para igualar el tono del paciente.",
   },
 ];
 
@@ -83,7 +83,7 @@ export function ArchivosDelCaso({
         <p className="mt-1 text-menor text-secundario">
           {delLaboratorio
             ? "Como está creando este caso desde el laboratorio, los archivos son opcionales: puede subir solo los disponibles o continuar sin archivos. "
-            : "Todos los archivos de esta pantalla son obligatorios para mandar el caso. "}
+            : "Los escaneos y archivos de esta pantalla son obligatorios para mandar el caso (la foto del color es opcional). "}
           Recibo STL, PLY, OBJ, DICOM y ZIP (e imágenes para la foto del color).{" "}
           <Link
             href="/ayuda/guias-de-exportacion"

@@ -74,9 +74,10 @@ export function revisarAdmision(
     {
       clave: "FOTO_COLOR",
       titulo: "Foto del color",
-      queHacer: "Suba la foto del color del paciente.",
+      queHacer:
+        "Opcional: suba la foto del color del paciente si cuenta con ella.",
       cumplido: tieneArchivoCompleto(caso, "FOTO_COLOR"),
-      opcional: omitirArchivos,
+      opcional: true,
     },
   ];
 
