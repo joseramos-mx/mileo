@@ -7,7 +7,6 @@ import { exigirUsuario, esDelLaboratorio, filtroDeCasos } from "@/lib/autorizaci
 import { PasosDelCaso, pasosDelAlta } from "@/componentes/PasosDelCaso";
 import { BotonEnlace } from "@/componentes/Boton";
 import { desdeLaBase } from "@/lib/tramos";
-import { cargarCatalogoDeCotizacion } from "@/lib/cotizador-catalogo";
 import { CapturaDeUnidades } from "./CapturaDeUnidades";
 
 export const metadata: Metadata = { title: "Capturar caso · Mileo" };
@@ -37,9 +36,7 @@ export default async function PaginaDeCaptura({
   if (!caso) notFound();
   if (!caso.esBorrador) redirect(`/casos/${caso.id}`);
 
-  // Precios, plazos y recargos, de la base. Son unas veinte filas: se mandan
-  // enteras al navegador para que el precio cambie mientras el doctor escoge.
-  const catalogoDeCotizacion = await cargarCatalogoDeCotizacion(prisma);
+  const delLaboratorio = esDelLaboratorio(usuario);
 
   // Ancho de verdad: el odontograma es una herradura alta, y encerrarlo en una
   // columna angosta obligaba a bajar tres pantallas para verlo entero.
@@ -53,7 +50,7 @@ export default async function PaginaDeCaptura({
           Regresar al inicio
         </Link>
 
-        <PasosDelCaso pasos={pasosDelAlta(caso.id)} actual={2} />
+        <PasosDelCaso pasos={pasosDelAlta(caso.id, !delLaboratorio)} actual={2} />
 
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -66,11 +63,17 @@ export default async function PaginaDeCaptura({
           </div>
 
           <BotonEnlace
-            href={`/casos/${caso.id}/archivos`}
+            href={
+              delLaboratorio
+                ? `/casos/${caso.id}/archivos`
+                : `/casos/${caso.id}/precio`
+            }
             tono="principal"
             data-tour-captura="continuar-archivos"
           >
-            Continuar a los archivos
+            {delLaboratorio
+              ? "Continuar a los archivos"
+              : "Continuar a precio y prioridad"}
             <ArrowRightIcon aria-hidden="true" size={16} />
           </BotonEnlace>
         </div>
@@ -80,10 +83,8 @@ export default async function PaginaDeCaptura({
         casoId={caso.id}
         catalogoCompleto={usuario.catalogoCompleto}
         unidadesIniciales={caso.unidades.map(desdeLaBase)}
-        catalogoDeCotizacion={catalogoDeCotizacion}
         entregaRapidaInicial={caso.entregaRapida}
         tutorialVisto={usuario.tutorialVisto}
-        delLaboratorio={esDelLaboratorio(usuario)}
       />
     </div>
   );

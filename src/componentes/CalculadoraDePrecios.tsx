@@ -73,6 +73,7 @@ export function CalculadoraDePrecios({
   entregaRapida,
   alCambiarEntregaRapida,
   llegaEn,
+  detallesPorClave,
   className,
 }: {
   unidades: UnidadParaCotizar[];
@@ -85,6 +86,8 @@ export function CalculadoraDePrecios({
    * conviene mientras el doctor arma el caso.
    */
   llegaEn?: Date;
+  /** Detalles extra por unidad (`${diente ?? arcada ?? "caso"}-${rol}`). */
+  detallesPorClave?: Record<string, string[]>;
   className?: string;
 }) {
   const grupo = useId();
@@ -126,11 +129,11 @@ export function CalculadoraDePrecios({
   if (!cotizacion) {
     return (
       <section
-        aria-label="Precio y fecha de entrega"
+        aria-label="Precio y prioridad"
         className={cn("rounded-tarjeta bg-superficie p-4", className)}
       >
         <h3 className="text-subtitulo font-semibold text-primario">
-          Precio y fecha de entrega
+          Precio y prioridad
         </h3>
         <p className="mt-1 text-menor text-secundario">
           Agregue dientes al odontograma y aquí le digo cuánto cuesta y cuándo
@@ -147,12 +150,12 @@ export function CalculadoraDePrecios({
 
   return (
     <section
-      aria-label="Precio y fecha de entrega"
+      aria-label="Precio y prioridad"
       className={cn("flex flex-col gap-4 rounded-tarjeta bg-superficie p-4", className)}
     >
       <div>
         <h3 className="text-subtitulo font-semibold text-primario">
-          Precio y fecha de entrega
+          Precio y prioridad
         </h3>
         <p className="text-minimo text-secundario">
           Es un estimado: el laboratorio lo confirma al aceptar el caso.
@@ -240,6 +243,11 @@ export function CalculadoraDePrecios({
               <p className="text-minimo text-secundario">
                 {linea.tarifa?.nombre ?? "No está en la lista de precios"}
               </p>
+              {detallesPorClave?.[linea.clave]?.length ? (
+                <p className="mt-0.5 text-minimo text-secundario">
+                  {detallesPorClave[linea.clave].join(" · ")}
+                </p>
+              ) : null}
             </div>
             <p
               className={cn(

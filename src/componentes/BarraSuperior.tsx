@@ -29,7 +29,9 @@ export function BarraSuperior({
   const estaCreandoCaso =
     ruta === "/casos/nuevo" ||
     (ruta?.startsWith("/casos/") &&
-      (ruta.endsWith("/capturar") || ruta.endsWith("/archivos")));
+      (ruta.endsWith("/capturar") ||
+        ruta.endsWith("/precio") ||
+        ruta.endsWith("/archivos")));
   const mostrarNuevoCaso = puedeCrearCasos && !estaCreandoCaso;
 
   if (!meta && !mostrarNuevoCaso && !esPuntoVenta) return null;

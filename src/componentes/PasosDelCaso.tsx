@@ -110,8 +110,27 @@ export function PasosDelCaso({
   );
 }
 
-/** Los tres pasos del alta, para no repetirlos en cada pantalla. */
-export function pasosDelAlta(casoId?: string): PasoDelCaso[] {
+/** Los pasos del alta, para no repetirlos en cada pantalla. */
+export function pasosDelAlta(
+  casoId?: string,
+  incluirPrecio = true,
+): PasoDelCaso[] {
+  if (!incluirPrecio) {
+    return [
+      { numero: 1, titulo: "Paciente" },
+      {
+        numero: 2,
+        titulo: "Trabajo",
+        href: casoId ? `/casos/${casoId}/capturar` : undefined,
+      },
+      {
+        numero: 3,
+        titulo: "Archivos",
+        href: casoId ? `/casos/${casoId}/archivos` : undefined,
+      },
+    ];
+  }
+
   return [
     { numero: 1, titulo: "Paciente" },
     {
@@ -121,6 +140,11 @@ export function pasosDelAlta(casoId?: string): PasoDelCaso[] {
     },
     {
       numero: 3,
+      titulo: "Precio y prioridad",
+      href: casoId ? `/casos/${casoId}/precio` : undefined,
+    },
+    {
+      numero: 4,
       titulo: "Archivos",
       href: casoId ? `/casos/${casoId}/archivos` : undefined,
     },

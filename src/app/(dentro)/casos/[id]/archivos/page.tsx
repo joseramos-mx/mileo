@@ -59,14 +59,21 @@ export default async function PaginaDeArchivos({
     <div className="mx-auto flex w-full max-w-[80rem] flex-col gap-5 pb-8">
       <header className="flex flex-col gap-3">
         <Link
-          href={`/casos/${caso.id}/capturar`}
+          href={
+            delLaboratorio
+              ? `/casos/${caso.id}/capturar`
+              : `/casos/${caso.id}/precio`
+          }
           className="inline-flex w-fit items-center gap-1.5 text-menor text-enlace underline underline-offset-4"
         >
           <ArrowLeftIcon aria-hidden="true" size={14} />
-          Regresar al trabajo
+          {delLaboratorio ? "Regresar al trabajo" : "Regresar a precio y prioridad"}
         </Link>
 
-        <PasosDelCaso pasos={pasosDelAlta(caso.id)} actual={3} />
+        <PasosDelCaso
+          pasos={pasosDelAlta(caso.id, !delLaboratorio)}
+          actual={delLaboratorio ? 3 : 4}
+        />
 
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex flex-wrap items-center gap-3">

@@ -7,10 +7,8 @@ import type { EstadoDeAdmision } from "@/lib/admision";
 import { enviarCaso } from "../../acciones";
 import { ejecutar } from "@/lib/acciones-cliente";
 import {
-  COMUNICACION,
-  GARANTIA,
-  POLITICAS_INTERNAS,
-  REQUISITOS_DE_TRABAJO,
+  TERMINOS_ENCABEZADO,
+  TERMINOS_SECCIONES,
 } from "@/lib/politicas-servicio";
 
 /**
@@ -209,10 +207,11 @@ export function ListaDeAdmision({
                   id="titulo-politicas-servicio"
                   className="text-subtitulo font-semibold text-primario"
                 >
-                  Servicios a Clientes · Condiciones y Políticas
+                  {TERMINOS_ENCABEZADO.titulo}
                 </h3>
                 <p className="text-minimo text-secundario">
-                  Requisitos de trabajo, garantía, comunicación y políticas internas
+                  {TERMINOS_ENCABEZADO.subtitulo} · Última actualización:{" "}
+                  {TERMINOS_ENCABEZADO.ultimaActualizacion}
                 </p>
               </div>
               <button
@@ -226,57 +225,73 @@ export function ListaDeAdmision({
             </div>
 
             <div className="flex flex-col gap-5 overflow-y-auto px-5 py-4 text-menor text-primario">
-              <section className="flex flex-col gap-2">
-                <h4 className="font-semibold uppercase tracking-wide text-primario">
-                  Requisitos de trabajo
-                </h4>
-                <ul className="flex flex-col gap-2 text-secundario">
-                  {REQUISITOS_DE_TRABAJO.map((item) => (
-                    <li key={item} className="leading-relaxed">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              <p className="leading-relaxed text-secundario">
+                {TERMINOS_ENCABEZADO.introduccion}
+              </p>
 
-              <section className="flex flex-col gap-2 border-t border-borde pt-4">
-                <h4 className="font-semibold uppercase tracking-wide text-primario">
-                  Garantía
-                </h4>
-                <ul className="flex flex-col gap-2 text-secundario">
-                  {GARANTIA.map((item) => (
-                    <li key={item} className="leading-relaxed">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-
-              <section className="flex flex-col gap-2 border-t border-borde pt-4">
-                <h4 className="font-semibold uppercase tracking-wide text-primario">
-                  Comunicación
-                </h4>
-                <ul className="flex flex-col gap-2 text-secundario">
-                  {COMUNICACION.map((item) => (
-                    <li key={item} className="leading-relaxed">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-
-              <section className="flex flex-col gap-2 border-t border-borde pt-4">
-                <h4 className="font-semibold uppercase tracking-wide text-primario">
-                  Políticas internas
-                </h4>
-                <ul className="flex flex-col gap-2 text-secundario">
-                  {POLITICAS_INTERNAS.map((item) => (
-                    <li key={item} className="leading-relaxed">
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              {TERMINOS_SECCIONES.map((seccion) => (
+                <section
+                  key={seccion.titulo}
+                  className="flex flex-col gap-2 border-t border-borde pt-4"
+                >
+                  <h4 className="font-semibold text-primario">
+                    {seccion.titulo}
+                  </h4>
+                  {seccion.bloques.map((bloque, idx) => {
+                    if (bloque.tipo === "parrafo") {
+                      return (
+                        <p
+                          key={idx}
+                          className="leading-relaxed text-secundario"
+                        >
+                          {bloque.texto}
+                        </p>
+                      );
+                    }
+                    if (bloque.tipo === "lista") {
+                      return (
+                        <ul
+                          key={idx}
+                          className="flex list-disc flex-col gap-1.5 pl-5 text-secundario"
+                        >
+                          {bloque.items.map((item) => (
+                            <li key={item} className="leading-relaxed">
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
+                      );
+                    }
+                    return (
+                      <div
+                        key={idx}
+                        className="overflow-x-auto rounded-control border border-borde"
+                      >
+                        <table className="w-full border-collapse text-left text-menor">
+                          <thead>
+                            <tr className="border-b border-borde bg-superficie-suave text-primario">
+                              <th className="px-3 py-2 font-medium">
+                                {bloque.encabezados[0]}
+                              </th>
+                              <th className="px-3 py-2 font-medium">
+                                {bloque.encabezados[1]}
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-borde text-secundario">
+                            {bloque.filas.map(([etapa, tiempo]) => (
+                              <tr key={etapa}>
+                                <td className="px-3 py-2">{etapa}</td>
+                                <td className="px-3 py-2">{tiempo}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    );
+                  })}
+                </section>
+              ))}
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 border-t border-borde bg-superficie-suave px-5 py-3">

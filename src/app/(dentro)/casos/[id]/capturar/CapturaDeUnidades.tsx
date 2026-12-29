@@ -5,8 +5,6 @@ import type { Arcada } from "@/generated/prisma/enums";
 import { DetalleDelDiente, Odontograma } from "@/componentes/Odontograma";
 import { TablaDelCaso } from "@/componentes/TablaDelCaso";
 import { Pestanas } from "@/componentes/Pestanas";
-import { CalculadoraDePrecios } from "@/componentes/CalculadoraDePrecios";
-import type { CatalogoDeCotizacion } from "@/lib/cotizador";
 import {
   conMetodoValido,
   ordenarPorBoca,
@@ -58,21 +56,16 @@ export function CapturaDeUnidades({
   casoId,
   catalogoCompleto: catalogoInicial,
   unidadesIniciales,
-  catalogoDeCotizacion,
   entregaRapidaInicial,
   tutorialVisto = true,
-  delLaboratorio = false,
 }: {
   casoId: string;
   /** Si este doctor ve el catálogo entero o la lista corta. */
   catalogoCompleto: boolean;
   unidadesIniciales: UnidadCapturada[];
-  /** Precios, plazos y recargos, de `cargarCatalogoDeCotizacion(prisma)`. */
-  catalogoDeCotizacion: CatalogoDeCotizacion;
   /** `caso.entregaRapida`. */
   entregaRapidaInicial: boolean;
   tutorialVisto?: boolean;
-  delLaboratorio?: boolean;
 }) {
   const [catalogoCompleto, setCatalogoCompleto] = useState(catalogoInicial);
   const [pestana, setPestana] = useState("dientes");
@@ -98,7 +91,7 @@ export function CapturaDeUnidades({
   const [error, setError] = useState<string | null>(null);
   const [abierto, setAbierto] = useState<number | null>(null);
   const [mostrarDemoTutorial, setMostrarDemoTutorial] = useState(false);
-  const [entregaRapida, setEntregaRapida] = useState(entregaRapidaInicial);
+  const entregaRapida = entregaRapidaInicial;
   const tresColumnas = useTresColumnas();
   const [, empezar] = useTransition();
   // Si hubo que rellenar el método, la primera pasada sí guarda.
@@ -330,27 +323,6 @@ export function CapturaDeUnidades({
           }}
         />
       </div>
-
-      {/* Precio y para cuándo lo necesita. Lee las mismas unidades, así que se
-          recalcula solo cuando el doctor cambia un trabajo en el odontograma. */}
-      {!delLaboratorio ? (
-        <div data-tour-captura="calculadora-precios" className="lg:max-w-2xl">
-          <CalculadoraDePrecios
-            unidades={unidadesParaVista.map((u) => ({
-              diente: u.diente ?? null,
-              arcada: u.arcada ?? null,
-              rol: u.rol,
-              material: u.material ?? null,
-              esImplante: u.esImplante,
-              retencion: u.retencion ?? null,
-              tramoId: u.tramoId ?? null,
-            }))}
-            catalogo={catalogoDeCotizacion}
-            entregaRapida={entregaRapida}
-            alCambiarEntregaRapida={setEntregaRapida}
-          />
-        </div>
-      ) : null}
 
       {error ? (
         <p
